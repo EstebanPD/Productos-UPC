@@ -215,6 +215,10 @@ a {
   background: var(--danger-soft);
   color: var(--danger);
 }
+.notice-warning {
+  background: #fdf6dc;
+  color: #8a6100;
+}
 .notice p {
   margin: 0;
   color: var(--ink);
