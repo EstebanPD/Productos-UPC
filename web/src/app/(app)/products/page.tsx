@@ -1,0 +1,54 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { Flash } from '@/components/Flash';
+import { PageHeader } from '@/components/PageHeader';
+import { ProductTable } from '@/components/ProductTable';
+import { getCategories, getProducts, getSessionUser } from '@/lib/api';
+
+export const metadata: Metadata = { title: 'Productos' };
+
+type Search = Promise<{ creado?: string; actualizado?: string; eliminado?: string }>;
+
+export default async function ProductsPage({ searchParams }: { searchParams: Search }) {
+  const [user, products, categories, params] = await Promise.all([
+    getSessionUser(),
+    getProducts(),
+    getCategories(),
+    searchParams,
+  ]);
+  const canEdit = user.role === 'admin';
+
+  const flash = params.creado
+    ? 'Producto creado. Aparece resaltado en el listado.'
+    : params.actualizado
+      ? 'Cambios guardados. El producto aparece resaltado en el listado.'
+      : params.eliminado
+        ? 'Producto eliminado del catálogo.'
+        : null;
+  const highlightId = Number(params.creado ?? params.actualizado) || undefined;
+
+  return (
+    <>
+      <PageHeader
+        title="Productos"
+        lead={
+          canEdit
+            ? 'Consulta, registra y mantén al día los productos del catálogo.'
+            : 'Consulta los productos del catálogo. Tu rol es de solo lectura.'
+        }
+        actions={
+          canEdit && (
+            <Link href="/products/new" className="btn btn-primary">
+              Nuevo producto
+            </Link>
+          )
+        }
+      />
+      {flash && <Flash message={flash} />}
+      <Suspense>
+        <ProductTable products={products} categories={categories} canEdit={canEdit} highlightId={highlightId} />
+      </Suspense>
+    </>
+  );
+}

@@ -1,0 +1,25 @@
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.title {
+  font-size: var(--step-3);
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+.lead {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  max-width: 60ch;
+}
+.back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}

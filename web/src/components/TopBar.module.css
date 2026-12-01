@@ -1,0 +1,76 @@
+.bar {
+  background: var(--ink);
+  color: #fff;
+  border-bottom: 4px solid var(--shelf);
+}
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 700;
+  font-size: var(--step-1);
+  text-decoration: none;
+  font-stretch: 112%;
+}
+.mark {
+  width: 22px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    #fff 0 2px,
+    transparent 2px 3px,
+    #fff 3px 4px,
+    transparent 4px 6px
+  );
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.who {
+  display: grid;
+  text-align: right;
+  min-width: 0;
+}
+.name {
+  font-size: var(--step--1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.role {
+  font-size: 0.75rem;
+  color: var(--shelf);
+  font-weight: 600;
+}
+.logout {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-sm);
+  min-height: 36px;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+.logout:hover {
+  border-color: #fff;
+}
+@media (max-width: 560px) {
+  .who {
+    display: none;
+  }
+}
