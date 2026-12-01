@@ -1,0 +1,85 @@
+.back {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+/* La etiqueta de góndola: el único momento visual fuerte de la app. */
+.label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
+  align-items: center;
+  gap: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 10px solid var(--shelf);
+  border-radius: var(--radius-sm);
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.5rem;
+}
+.labelMain {
+  min-width: 0;
+}
+.path {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.title {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.code {
+  margin: 0.75rem 0 0;
+  font-size: var(--step-1);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.barcode {
+  width: 100%;
+  height: auto;
+  color: var(--ink);
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+}
+.panelTitle {
+  font-size: var(--step-1);
+  margin-bottom: 1rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem 2rem;
+  margin: 0;
+}
+.grid dt {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+.grid dd {
+  margin: 0.125rem 0 0;
+  font-weight: 500;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+@media (max-width: 720px) {
+  .label {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+  .barcode {
+    max-width: 280px;
+  }
+}
