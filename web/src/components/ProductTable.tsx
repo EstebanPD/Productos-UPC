@@ -20,24 +20,30 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
   const pathname = usePathname();
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [category, setCategory] = useState(params.get('categoria') ?? '');
+  const [subcategory, setSubcategory] = useState(params.get('subcategoria') ?? '');
+
+  // Solo las subcategorías de la categoría elegida.
+  const subcategories = categories.find((c) => c.code === category)?.subcategories ?? [];
 
   // Los filtros viven en la URL para poder compartir o recargar la vista.
   useEffect(() => {
     const next = new URLSearchParams();
     if (query.trim()) next.set('q', query.trim());
     if (category) next.set('categoria', category);
+    if (subcategory) next.set('subcategoria', subcategory);
     const qs = next.toString();
     window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname);
-  }, [query, category, pathname]);
+  }, [query, category, subcategory, pathname]);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return products.filter(
       (p) =>
         (!category || p.categoryCode === category) &&
+        (!subcategory || p.subCategoryCode === subcategory) &&
         (!q || p.upcCode.includes(q) || (p.upcDescription ?? '').toLowerCase().includes(q)),
     );
-  }, [products, query, category]);
+  }, [products, query, category, subcategory]);
 
   return (
     <section aria-labelledby="listado">
@@ -64,7 +70,11 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
             id="filtro-categoria"
             className="input"
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              // La subcategoría anterior ya no aplica a la nueva categoría.
+              setSubcategory('');
+            }}
           >
             <option value="">Todas</option>
             {categories.map((c) => (
@@ -73,6 +83,29 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
               </option>
             ))}
           </select>
+        </div>
+        <div className="field">
+          <label htmlFor="filtro-subcategoria">SubCategoría</label>
+          <select
+            id="filtro-subcategoria"
+            className="input"
+            value={subcategory}
+            onChange={(e) => setSubcategory(e.target.value)}
+            disabled={!category}
+            aria-describedby={category ? undefined : 'filtro-subcategoria-hint'}
+          >
+            <option value="">{category ? 'Todas' : 'Elige una categoría'}</option>
+            {subcategories.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          {!category && (
+            <span id="filtro-subcategoria-hint" className="visually-hidden">
+              Primero elige una categoría para filtrar por subcategoría.
+            </span>
+          )}
         </div>
         <p className={styles.count} aria-live="polite">
           {rows.length === products.length
@@ -130,8 +163,8 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
         </table>
         {rows.length === 0 && (
           <p className={styles.empty}>
-            Ningún producto coincide con la búsqueda. Prueba con otro nombre o código, o quita el filtro de
-            categoría.
+            Ningún producto coincide con la búsqueda. Prueba con otro nombre o código, o quita los filtros de
+            categoría y subcategoría.
           </p>
         )}
       </div>

@@ -1,6 +1,6 @@
 .filters {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 180px auto;
+  grid-template-columns: minmax(0, 1fr) 170px 170px auto;
   align-items: end;
   gap: 1rem;
   margin-bottom: 1rem;
