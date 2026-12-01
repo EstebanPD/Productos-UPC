@@ -55,6 +55,19 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  web:
+    build: ./web
+    container_name: prueba-upc-web
+    environment:
+      API_URL: http://api:3000
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${WEB_PORT:-3001}:3001"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
   # Opcional: cliente web para inspeccionar la base de datos.
   # Se levanta con: docker compose --profile tools up -d
   adminer:
