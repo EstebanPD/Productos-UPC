@@ -53,6 +53,12 @@ services:
     depends_on:
       csv-worker:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 
   web:
@@ -65,7 +71,7 @@ services:
       - "${WEB_PORT:-3001}:3001"
     depends_on:
       api:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
 
   # Opcional: cliente web para inspeccionar la base de datos.

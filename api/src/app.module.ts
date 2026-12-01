@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
+import { HealthModule } from './health/health.module';
 import { buildDataSourceOptions } from './config/database.config';
 import { ProductsModule } from './products/products.module';
 
@@ -17,6 +18,7 @@ import { ProductsModule } from './products/products.module';
     AuthModule,
     CatalogModule,
     ProductsModule,
+    HealthModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
