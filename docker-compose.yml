@@ -38,6 +38,23 @@ services:
         condition: service_healthy
     restart: "no"
 
+  api:
+    build: ./api
+    container_name: prueba-upc-api
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@db:5432/${POSTGRES_DB:-productos_upc}
+      # Valor SOLO para desarrollo local. En cualquier otro entorno se define fuera del repo.
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-cambiar-en-produccion-0123456789}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
+      PORT: 3000
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      csv-worker:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
   # Opcional: cliente web para inspeccionar la base de datos.
   # Se levanta con: docker compose --profile tools up -d
   adminer:
