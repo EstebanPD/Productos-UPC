@@ -1,0 +1,121 @@
+ENDPOINTS DE LA API - Catálogo de Productos UPC
+==============================================
+
+URL base: http://localhost:3000
+
+Autenticación:
+- Salvo los marcados como públicos, todos los endpoints requieren el header
+  Authorization: Bearer <accessToken>, que se obtiene con POST /auth/login.
+- El token es un JWT HS256 que expira en 8 horas.
+- Sin token, o con un token inválido o vencido, la API responde 401.
+- Si el rol no tiene permiso, responde 403.
+- Formato de fechas: UTC ISO 8601 (ej. 2026-01-15T14:30:00Z).
+
+
+AUTENTICACIÓN
+-------------
+
+POST /auth/login                                  [público]
+  Inicia sesión.
+  Body: { "username": "admin@prueba.local", "password": "Admin123!" }
+  Devuelve: { accessToken, tokenType, expiresAt, user: { username, role } }.
+  Errores:
+    400  falta username o password
+    401  credenciales inválidas, con un mensaje único que no revela si el
+         usuario existe
+    429  más de 5 intentos por minuto
+
+GET /auth/login                                   [público]
+  No inicia sesión. Responde 405 e indica usar POST, para que la contraseña
+  nunca viaje en la URL (ver ia/decisiones.md).
+
+GET /auth/me                                      [admin, manager]
+  Devuelve el usuario de la sesión actual: { username, role }.
+  El Front lo usa para mostrar u ocultar las opciones según el rol.
+
+
+PRODUCTOS
+---------
+
+GET /products                                     [admin, manager]
+  Lista todos los productos ordenados por Id. Cada producto trae: id,
+  upcCode, upcDescription, categoryCode, subCategoryCode, dateAdded,
+  updatedDate, addedBy, modifiedBy y sourceId (el Id de la fila en el CSV;
+  null si se creó desde la app).
+
+GET /products/:id                                 [admin, manager]
+  Detalle de un producto.
+  Errores:
+    400  el Id no es un número
+    404  el producto no existe
+
+POST /products                                    [solo admin]
+  Crea un producto.
+  Body: { "upcCode": "012345678905", "upcDescription": "Leche Light 1L",
+          "categoryCode": "LAC", "subCategoryCode": "LAC-LEC" }
+  Las fechas y los usuarios de auditoría los fija el servidor, con la hora
+  UTC y el usuario del token. Si el cliente los envía, la API responde 400.
+  Errores:
+    400  falta un campo obligatorio, el UPC no tiene 12 dígitos o la
+         SubCategoría no pertenece a la Categoría
+    403  el usuario es manager
+    409  el UPC ya existe
+
+PUT /products/:id
+PATCH /products/:id                               [solo admin]
+  Actualiza un producto. Recibe el mismo body que POST: upcCode,
+  categoryCode y subCategoryCode también son obligatorios al editar.
+  Actualiza updatedDate y modifiedBy.
+  Errores: 400, 403, 404 y 409, igual que en la creación.
+
+DELETE /products/:id                              [solo admin]
+  Elimina un producto. Responde 204 sin contenido.
+  Errores:
+    403  el usuario es manager
+    404  el producto no existe
+
+
+CATÁLOGO (solo lectura)
+-----------------------
+
+GET /categories                                   [admin, manager]
+  Lista las categorías, cada una con los códigos de sus subcategorías.
+  Ej: [{ "code": "LAC", "subcategories": ["LAC-LEC", "LAC-QUE", "LAC-YOG"] }]
+  El Front la usa para llenar las listas del formulario.
+
+GET /categories/:categoryCode/subcategories       [admin, manager]
+  Lista las subcategorías de una categoría. El código no distingue
+  mayúsculas de minúsculas.
+  Error: 404 si la categoría no existe.
+
+GET /subcategories/:subcategoryCode               [admin, manager]
+  Devuelve una subcategoría, su categoría y todos sus productos.
+  Error: 404 si la subcategoría no existe.
+
+
+MONITOREO
+---------
+
+GET /health                                       [público]
+  Informa el estado de la API y de la conexión a PostgreSQL.
+  Responde 200 si todo está bien y 503 si la base no responde.
+  docker-compose lo usa como healthcheck del servicio api.
+
+
+FORMATO DE ERRORES
+------------------
+
+  { "statusCode": 400, "error": "Bad Request",
+    "message": "Los datos enviados no son válidos",
+    "errors": [ { "field": "upcCode",
+                  "messages": ["upcCode debe tener exactamente 12 dígitos"] } ] }
+
+  Un error inesperado (500) solo devuelve un "errorId". El detalle técnico
+  queda en el log de la API (docker compose logs api) junto a ese errorId.
+
+
+CARGA DEL CSV
+-------------
+
+  No es un endpoint. La hace el servicio csv-worker al levantar el stack:
+    docker compose run --rm csv-worker
