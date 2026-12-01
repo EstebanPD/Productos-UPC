@@ -18,7 +18,9 @@ export class InitialSchema1764600000000 implements MigrationInterface {
         -- La subcategoría debe pertenecer a su categoría (prefijo del código).
         CONSTRAINT ck_subcategory_prefix CHECK (code LIKE category_code || '-%')
       )`);
-    await q.query(`CREATE INDEX ix_subcategories_category ON subcategories(category_code)`);
+    await q.query(
+      `CREATE INDEX ix_subcategories_category ON subcategories(category_code)`,
+    );
 
     await q.query(`
       CREATE TABLE products (
@@ -33,7 +35,9 @@ export class InitialSchema1764600000000 implements MigrationInterface {
         modified_by       varchar(100) NOT NULL,
         CONSTRAINT uq_products_upc_code UNIQUE (upc_code)
       )`);
-    await q.query(`CREATE INDEX ix_products_subcategory ON products(subcategory_code)`);
+    await q.query(
+      `CREATE INDEX ix_products_subcategory ON products(subcategory_code)`,
+    );
 
     await q.query(`CREATE TYPE user_role AS ENUM ('admin', 'manager')`);
     await q.query(`

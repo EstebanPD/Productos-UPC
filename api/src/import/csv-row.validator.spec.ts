@@ -1,4 +1,8 @@
-import { repairExtraColumn, sameProductData, validateCsvRow } from './csv-row.validator';
+import {
+  repairExtraColumn,
+  sameProductData,
+  validateCsvRow,
+} from './csv-row.validator';
 
 const row = (overrides: Partial<Record<number, string>> = {}) => {
   const base = [
@@ -12,7 +16,9 @@ const row = (overrides: Partial<Record<number, string>> = {}) => {
     'mrivera',
     'kmartinez',
   ];
-  Object.entries(overrides).forEach(([i, v]) => (base[Number(i)] = v as string));
+  Object.entries(overrides).forEach(
+    ([i, v]) => (base[Number(i)] = v as string),
+  );
   return base;
 };
 
@@ -20,12 +26,18 @@ describe('validateCsvRow', () => {
   it('acepta una fila válida y la normaliza', () => {
     const r = validateCsvRow(row());
     expect(r.errors).toEqual([]);
-    expect(r.data).toMatchObject({ sourceId: 1, upcCode: '778100434956', subcategoryCode: 'LAC-LEC' });
+    expect(r.data).toMatchObject({
+      sourceId: 1,
+      upcCode: '778100434956',
+      subcategoryCode: 'LAC-LEC',
+    });
     expect(r.data?.dateAdded.toISOString()).toBe('2026-01-19T13:52:50.000Z');
   });
 
   it('conserva los ceros a la izquierda del UPC', () => {
-    expect(validateCsvRow(row({ 2: '010433218194' })).data?.upcCode).toBe('010433218194');
+    expect(validateCsvRow(row({ 2: '010433218194' })).data?.upcCode).toBe(
+      '010433218194',
+    );
   });
 
   it.each([
@@ -47,13 +59,18 @@ describe('validateCsvRow', () => {
 
   it('normaliza códigos en minúsculas', () => {
     const r = validateCsvRow(row({ 3: 'lac', 4: 'lac-yog' }));
-    expect(r.data).toMatchObject({ categoryCode: 'LAC', subcategoryCode: 'LAC-YOG' });
+    expect(r.data).toMatchObject({
+      categoryCode: 'LAC',
+      subcategoryCode: 'LAC-YOG',
+    });
   });
 
   it('rechaza una SubCategoría que no pertenece a la Categoría', () => {
     const r = validateCsvRow(row({ 3: 'BEB', 4: 'LAC-LEC' }));
     expect(r.data).toBeNull();
-    expect(r.errors).toContain('La SubCategoría LAC-LEC no pertenece a la Categoría BEB');
+    expect(r.errors).toContain(
+      'La SubCategoría LAC-LEC no pertenece a la Categoría BEB',
+    );
   });
 
   it.each([
@@ -70,7 +87,9 @@ describe('validateCsvRow', () => {
   });
 
   it('advierte (sin rechazar) si la modificación es anterior al alta', () => {
-    const r = validateCsvRow(row({ 5: '2026-06-20T10:00:00Z', 6: '2026-01-05T09:00:00Z' }));
+    const r = validateCsvRow(
+      row({ 5: '2026-06-20T10:00:00Z', 6: '2026-01-05T09:00:00Z' }),
+    );
     expect(r.data).not.toBeNull();
     expect(r.warnings.join(' ')).toMatch(/anterior/);
   });
@@ -82,13 +101,20 @@ describe('validateCsvRow', () => {
   });
 
   it('repara una descripción con coma sin comillas', () => {
-    const fields = ['118', 'Cereal Maíz Azucarado 500g', ' Pack 2', ...row().slice(2)];
+    const fields = [
+      '118',
+      'Cereal Maíz Azucarado 500g',
+      ' Pack 2',
+      ...row().slice(2),
+    ];
     const r = validateCsvRow(fields);
     expect(r.data?.upcDescription).toBe('Cereal Maíz Azucarado 500g, Pack 2');
   });
 
   it('rechaza filas con columnas de más que no se pueden reparar', () => {
-    expect(repairExtraColumn(['1', 'a', 'b', 'no-upc', ...row().slice(3)])).toBeNull();
+    expect(
+      repairExtraColumn(['1', 'a', 'b', 'no-upc', ...row().slice(3)]),
+    ).toBeNull();
     expect(validateCsvRow(['1', '2']).errors[0]).toMatch(/2 columnas/);
   });
 });

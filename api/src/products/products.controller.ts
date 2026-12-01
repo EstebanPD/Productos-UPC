@@ -46,13 +46,21 @@ export class ProductsController {
 
   @Put(':id')
   @Roles(Role.Admin)
-  replace(@Param('id', idPipe) id: number, @Body() dto: UpdateProductDto, @CurrentUser() user: AuthUser) {
+  replace(
+    @Param('id', idPipe) id: number,
+    @Body() dto: UpdateProductDto,
+    @CurrentUser() user: AuthUser,
+  ) {
     return this.products.update(id, dto, user);
   }
 
   @Patch(':id')
   @Roles(Role.Admin)
-  update(@Param('id', idPipe) id: number, @Body() dto: UpdateProductDto, @CurrentUser() user: AuthUser) {
+  update(
+    @Param('id', idPipe) id: number,
+    @Body() dto: UpdateProductDto,
+    @CurrentUser() user: AuthUser,
+  ) {
     return this.products.update(id, dto, user);
   }
 

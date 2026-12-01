@@ -7,9 +7,18 @@ import { ImportRun } from '../import/entities/import-run.entity';
 import { ImportRow } from '../import/entities/import-row.entity';
 import { InitialSchema1764600000000 } from '../database/migrations/1764600000000-InitialSchema';
 
-export const ENTITIES = [Category, Subcategory, Product, User, ImportRun, ImportRow];
+export const ENTITIES = [
+  Category,
+  Subcategory,
+  Product,
+  User,
+  ImportRun,
+  ImportRow,
+];
 
-export function buildDataSourceOptions(env: NodeJS.ProcessEnv = process.env): DataSourceOptions {
+export function buildDataSourceOptions(
+  env: NodeJS.ProcessEnv = process.env,
+): DataSourceOptions {
   return {
     type: 'postgres',
     url:

@@ -24,13 +24,20 @@ export class AuthService {
       .where('u.username = :username', { username })
       .getOne();
 
-    const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+    const valid = await bcrypt.compare(
+      password,
+      user?.passwordHash ?? DUMMY_HASH,
+    );
     if (!user || !valid) {
       // Mensaje genérico a propósito: no revela si el usuario existe (OWASP A07).
       throw new UnauthorizedException('Usuario o contraseña incorrectos');
     }
 
-    const payload: JwtPayload = { sub: user.id, username: user.username, role: user.role };
+    const payload: JwtPayload = {
+      sub: user.id,
+      username: user.username,
+      role: user.role,
+    };
     const accessToken = await this.jwt.signAsync(payload);
     const { exp } = this.jwt.decode<{ exp: number }>(accessToken);
     return {

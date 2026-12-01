@@ -1,6 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
 
-export type ImportRowStatus = 'imported' | 'already_loaded' | 'duplicate' | 'rejected';
+export type ImportRowStatus =
+  'imported' | 'already_loaded' | 'duplicate' | 'rejected';
 
 /**
  * Staging: guarda TODAS las filas del CSV tal como vienen (fuente oficial),

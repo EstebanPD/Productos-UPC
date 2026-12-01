@@ -7,7 +7,11 @@ function ctx(role: Role | undefined): ExecutionContext {
   return {
     getHandler: () => undefined,
     getClass: () => undefined,
-    switchToHttp: () => ({ getRequest: () => ({ user: role ? { id: 1, username: 'u', role } : undefined }) }),
+    switchToHttp: () => ({
+      getRequest: () => ({
+        user: role ? { id: 1, username: 'u', role } : undefined,
+      }),
+    }),
   } as unknown as ExecutionContext;
 }
 
@@ -27,6 +31,8 @@ describe('RolesGuard', () => {
 
   it('responde 403 al manager en rutas de admin', () => {
     jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Role.Admin]);
-    expect(() => guard.canActivate(ctx(Role.Manager))).toThrow(ForbiddenException);
+    expect(() => guard.canActivate(ctx(Role.Manager))).toThrow(
+      ForbiddenException,
+    );
   });
 });

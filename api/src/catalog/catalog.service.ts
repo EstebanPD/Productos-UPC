@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Category } from './entities/category.entity';
@@ -7,8 +11,10 @@ import { Subcategory } from './entities/subcategory.entity';
 @Injectable()
 export class CatalogService {
   constructor(
-    @InjectRepository(Category) private readonly categories: Repository<Category>,
-    @InjectRepository(Subcategory) private readonly subcategories: Repository<Subcategory>,
+    @InjectRepository(Category)
+    private readonly categories: Repository<Category>,
+    @InjectRepository(Subcategory)
+    private readonly subcategories: Repository<Subcategory>,
   ) {}
 
   async listCategories() {
@@ -26,7 +32,10 @@ export class CatalogService {
     const code = categoryCode.toUpperCase();
     const exists = await this.categories.exists({ where: { code } });
     if (!exists) throw new NotFoundException(`La Categoría ${code} no existe`);
-    const rows = await this.subcategories.find({ where: { categoryCode: code }, order: { code: 'ASC' } });
+    const rows = await this.subcategories.find({
+      where: { categoryCode: code },
+      order: { code: 'ASC' },
+    });
     return rows.map((s) => ({ code: s.code, categoryCode: s.categoryCode }));
   }
 
@@ -42,13 +51,22 @@ export class CatalogService {
     return {
       code: sub.code,
       categoryCode: sub.categoryCode,
-      products: sub.products.map((p) => ({ id: p.id, upcCode: p.upcCode, upcDescription: p.upcDescription })),
+      products: sub.products.map((p) => ({
+        id: p.id,
+        upcCode: p.upcCode,
+        upcDescription: p.upcDescription,
+      })),
     };
   }
 
   /** Valida que la SubCategoría exista y pertenezca a la Categoría indicada (400 si no). */
-  async assertSubcategoryBelongs(categoryCode: string, subcategoryCode: string): Promise<void> {
-    const sub = await this.subcategories.findOne({ where: { code: subcategoryCode } });
+  async assertSubcategoryBelongs(
+    categoryCode: string,
+    subcategoryCode: string,
+  ): Promise<void> {
+    const sub = await this.subcategories.findOne({
+      where: { code: subcategoryCode },
+    });
     let message: string | null = null;
     if (!sub) message = `La SubCategoría ${subcategoryCode} no existe`;
     else if (sub.categoryCode !== categoryCode)

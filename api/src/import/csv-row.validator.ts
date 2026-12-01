@@ -34,7 +34,8 @@ export interface RowValidationResult {
 }
 
 export const UPC_REGEX = /^\d{12}$/;
-export const ISO_UTC_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
+export const ISO_UTC_REGEX =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 const CODE_REGEX = /^[A-Z0-9]+$/;
 const SUBCODE_REGEX = /^[A-Z0-9]+-[A-Z0-9]+$/;
 
@@ -44,7 +45,8 @@ export function describeUpcProblem(value: string): string {
     return `UpcCode "${value}" está en notación científica (dato dañado por una hoja de cálculo; no se puede recuperar)`;
   if (/^\d+$/.test(value) && value.length === 11)
     return `UpcCode "${value}" tiene 11 dígitos (posible cero inicial perdido); no se completa automáticamente`;
-  if (/^\d+$/.test(value)) return `UpcCode "${value}" tiene ${value.length} dígitos; se esperan 12`;
+  if (/^\d+$/.test(value))
+    return `UpcCode "${value}" tiene ${value.length} dígitos; se esperan 12`;
   return `UpcCode "${value}" contiene caracteres no numéricos`;
 }
 
@@ -61,7 +63,11 @@ export function parseIsoUtc(value: string): Date | null {
  */
 export function repairExtraColumn(fields: string[]): string[] | null {
   if (fields.length !== CSV_HEADER.length + 1) return null;
-  const candidate = [fields[0], `${fields[1]},${fields[2]}`, ...fields.slice(3)];
+  const candidate = [
+    fields[0],
+    `${fields[1]},${fields[2]}`,
+    ...fields.slice(3),
+  ];
   return UPC_REGEX.test(candidate[2].trim()) ? candidate : null;
 }
 
@@ -75,19 +81,36 @@ export function validateCsvRow(rawFields: string[]): RowValidationResult {
     if (!repaired) {
       return {
         data: null,
-        errors: [`La fila tiene ${fields.length} columnas; se esperan ${CSV_HEADER.length}`],
+        errors: [
+          `La fila tiene ${fields.length} columnas; se esperan ${CSV_HEADER.length}`,
+        ],
         warnings,
       };
     }
     fields = repaired;
-    warnings.push('La descripción traía una coma sin comillas; se unieron las columnas 2 y 3');
+    warnings.push(
+      'La descripción traía una coma sin comillas; se unieron las columnas 2 y 3',
+    );
   }
 
   const trimmed = fields.map((f) => f.trim());
   trimmed.forEach((value, i) => {
-    if (value !== fields[i]) warnings.push(`${CSV_HEADER[i]} tenía espacios al inicio o al final; se recortaron`);
+    if (value !== fields[i])
+      warnings.push(
+        `${CSV_HEADER[i]} tenía espacios al inicio o al final; se recortaron`,
+      );
   });
-  const [idRaw, desc, upcRaw, catRaw, subRaw, addedRaw, updatedRaw, addedBy, modifiedBy] = trimmed;
+  const [
+    idRaw,
+    desc,
+    upcRaw,
+    catRaw,
+    subRaw,
+    addedRaw,
+    updatedRaw,
+    addedBy,
+    modifiedBy,
+  ] = trimmed;
 
   const sourceId = /^\d+$/.test(idRaw) ? Number(idRaw) : NaN;
   if (Number.isNaN(sourceId)) errors.push(`Id "${idRaw}" no es un entero`);
@@ -97,21 +120,35 @@ export function validateCsvRow(rawFields: string[]): RowValidationResult {
   const categoryCode = catRaw.toUpperCase();
   const subcategoryCode = subRaw.toUpperCase();
   if (!catRaw) errors.push('CategoryCode es obligatorio');
-  else if (!CODE_REGEX.test(categoryCode)) errors.push(`CategoryCode "${catRaw}" tiene un formato inválido`);
+  else if (!CODE_REGEX.test(categoryCode))
+    errors.push(`CategoryCode "${catRaw}" tiene un formato inválido`);
   if (!subRaw) errors.push('SubCategoryCode es obligatorio');
-  else if (!SUBCODE_REGEX.test(subcategoryCode)) errors.push(`SubCategoryCode "${subRaw}" tiene un formato inválido`);
-  if (catRaw && catRaw !== categoryCode) warnings.push(`CategoryCode "${catRaw}" se normalizó a mayúsculas`);
-  if (subRaw && subRaw !== subcategoryCode) warnings.push(`SubCategoryCode "${subRaw}" se normalizó a mayúsculas`);
+  else if (!SUBCODE_REGEX.test(subcategoryCode))
+    errors.push(`SubCategoryCode "${subRaw}" tiene un formato inválido`);
+  if (catRaw && catRaw !== categoryCode)
+    warnings.push(`CategoryCode "${catRaw}" se normalizó a mayúsculas`);
+  if (subRaw && subRaw !== subcategoryCode)
+    warnings.push(`SubCategoryCode "${subRaw}" se normalizó a mayúsculas`);
   if (catRaw && subRaw && !subcategoryCode.startsWith(`${categoryCode}-`)) {
-    errors.push(`La SubCategoría ${subcategoryCode} no pertenece a la Categoría ${categoryCode}`);
+    errors.push(
+      `La SubCategoría ${subcategoryCode} no pertenece a la Categoría ${categoryCode}`,
+    );
   }
 
   const dateAdded = parseIsoUtc(addedRaw);
   const updatedDate = parseIsoUtc(updatedRaw);
-  if (!dateAdded) errors.push(`DateAdded "${addedRaw}" no está en formato UTC ISO 8601 (YYYY-MM-DDTHH:mm:ssZ)`);
-  if (!updatedDate) errors.push(`UpdatedDate "${updatedRaw}" no está en formato UTC ISO 8601 (YYYY-MM-DDTHH:mm:ssZ)`);
+  if (!dateAdded)
+    errors.push(
+      `DateAdded "${addedRaw}" no está en formato UTC ISO 8601 (YYYY-MM-DDTHH:mm:ssZ)`,
+    );
+  if (!updatedDate)
+    errors.push(
+      `UpdatedDate "${updatedRaw}" no está en formato UTC ISO 8601 (YYYY-MM-DDTHH:mm:ssZ)`,
+    );
   if (dateAdded && updatedDate && updatedDate < dateAdded) {
-    warnings.push('UpdatedDate es anterior a DateAdded; se carga tal como viene');
+    warnings.push(
+      'UpdatedDate es anterior a DateAdded; se carga tal como viene',
+    );
   }
 
   if (!addedBy) errors.push('AddedBy es obligatorio');
@@ -137,7 +174,10 @@ export function validateCsvRow(rawFields: string[]): RowValidationResult {
 }
 
 /** Dos filas con el mismo UPC son duplicado exacto si todos sus datos (menos el Id) coinciden. */
-export function sameProductData(a: NormalizedProductRow, b: NormalizedProductRow): boolean {
+export function sameProductData(
+  a: NormalizedProductRow,
+  b: NormalizedProductRow,
+): boolean {
   return (
     a.upcCode === b.upcCode &&
     a.upcDescription === b.upcDescription &&

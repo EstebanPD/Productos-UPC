@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { QueryFailedError, Repository } from 'typeorm';
 import type { AuthUser } from '../auth/auth.types';
@@ -31,7 +35,10 @@ export class ProductsService {
   ) {}
 
   async findAll(): Promise<ProductResponse[]> {
-    const rows = await this.products.find({ relations: { subcategory: true }, order: { id: 'ASC' } });
+    const rows = await this.products.find({
+      relations: { subcategory: true },
+      order: { id: 'ASC' },
+    });
     return rows.map(toResponse);
   }
 
@@ -39,8 +46,14 @@ export class ProductsService {
     return toResponse(await this.getOrFail(id));
   }
 
-  async create(dto: CreateProductDto, user: AuthUser): Promise<ProductResponse> {
-    await this.catalog.assertSubcategoryBelongs(dto.categoryCode, dto.subCategoryCode);
+  async create(
+    dto: CreateProductDto,
+    user: AuthUser,
+  ): Promise<ProductResponse> {
+    await this.catalog.assertSubcategoryBelongs(
+      dto.categoryCode,
+      dto.subCategoryCode,
+    );
     await this.assertUpcAvailable(dto.upcCode);
     const now = new Date();
     const product = this.products.create({
@@ -57,10 +70,18 @@ export class ProductsService {
     return this.findOne(saved.id);
   }
 
-  async update(id: number, dto: UpdateProductDto, user: AuthUser): Promise<ProductResponse> {
+  async update(
+    id: number,
+    dto: UpdateProductDto,
+    user: AuthUser,
+  ): Promise<ProductResponse> {
     const product = await this.getOrFail(id);
-    await this.catalog.assertSubcategoryBelongs(dto.categoryCode, dto.subCategoryCode);
-    if (dto.upcCode !== product.upcCode) await this.assertUpcAvailable(dto.upcCode);
+    await this.catalog.assertSubcategoryBelongs(
+      dto.categoryCode,
+      dto.subCategoryCode,
+    );
+    if (dto.upcCode !== product.upcCode)
+      await this.assertUpcAvailable(dto.upcCode);
 
     product.upcCode = dto.upcCode;
     product.upcDescription = dto.upcDescription || null;
@@ -80,13 +101,17 @@ export class ProductsService {
   }
 
   private async getOrFail(id: number): Promise<Product> {
-    const product = await this.products.findOne({ where: { id }, relations: { subcategory: true } });
+    const product = await this.products.findOne({
+      where: { id },
+      relations: { subcategory: true },
+    });
     if (!product) throw notFound(id);
     return product;
   }
 
   private async assertUpcAvailable(upcCode: string): Promise<void> {
-    if (await this.products.exists({ where: { upcCode } })) throw upcConflict(upcCode);
+    if (await this.products.exists({ where: { upcCode } }))
+      throw upcConflict(upcCode);
   }
 
   /** Cubre la carrera entre la validación y el insert: la BD tiene la última palabra. */
@@ -94,7 +119,10 @@ export class ProductsService {
     try {
       return await this.products.save(product);
     } catch (err) {
-      if (err instanceof QueryFailedError && (err.driverError as { code?: string })?.code === PG_UNIQUE_VIOLATION) {
+      if (
+        err instanceof QueryFailedError &&
+        (err.driverError as { code?: string })?.code === PG_UNIQUE_VIOLATION
+      ) {
         throw upcConflict(product.upcCode);
       }
       throw err;

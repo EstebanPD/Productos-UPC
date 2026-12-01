@@ -32,7 +32,12 @@ export interface ImportSummary {
   duplicates: number;
   rejected: number;
   rowsWithWarnings: number;
-  totals: { categories: number; subcategories: number; products: number; users: number };
+  totals: {
+    categories: number;
+    subcategories: number;
+    products: number;
+    users: number;
+  };
   rejectedRows: { line: number; sourceId: string; errors: string[] }[];
   warningRows: { line: number; sourceId: string; warnings: string[] }[];
 }
@@ -55,9 +60,11 @@ export class ImportService {
 
     return this.dataSource.transaction(async (em) => {
       // Evita dos cargas simultáneas (p. ej. dos workers) sobre la misma base.
-      await em.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['csv-import']);
+      await em.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        'csv-import',
+      ]);
 
-      const [{ id: runId }] = await em.query(
+      const [{ id: runId }] = await em.query<{ id: number }[]>(
         'INSERT INTO import_runs (file_name, file_sha256) VALUES ($1, $2) RETURNING id',
         [basename(csvPath), fileSha256],
       );
@@ -77,7 +84,10 @@ export class ImportService {
         warningRows: [],
       };
 
-      const seenUpc = new Map<string, { line: number; data: NormalizedProductRow }>();
+      const seenUpc = new Map<
+        string,
+        { line: number; data: NormalizedProductRow }
+      >();
 
       for (const { record, raw, info } of records) {
         const line = info.lines;
@@ -92,7 +102,9 @@ export class ImportService {
           const previous = seenUpc.get(result.data.upcCode);
           if (previous && sameProductData(previous.data, result.data)) {
             status = 'duplicate';
-            result.warnings.push(`Duplicado exacto de la línea ${previous.line}; no se vuelve a cargar`);
+            result.warnings.push(
+              `Duplicado exacto de la línea ${previous.line}; no se vuelve a cargar`,
+            );
           } else if (previous) {
             status = 'rejected';
             errors.push(
@@ -100,7 +112,9 @@ export class ImportService {
             );
           } else {
             seenUpc.set(result.data.upcCode, { line, data: result.data });
-            status = (await this.upsertProduct(em, result.data)) ? 'imported' : 'already_loaded';
+            status = (await this.upsertProduct(em, result.data))
+              ? 'imported'
+              : 'already_loaded';
           }
         }
 
@@ -113,7 +127,11 @@ export class ImportService {
         }
         if (result.warnings.length > 0) {
           summary.rowsWithWarnings++;
-          summary.warningRows.push({ line, sourceId, warnings: result.warnings });
+          summary.warningRows.push({
+            line,
+            sourceId,
+            warnings: result.warnings,
+          });
         }
 
         await em.query(
@@ -138,10 +156,10 @@ export class ImportService {
       await this.seedUsers(em);
       summary.totals = await this.totals(em);
 
-      await em.query('UPDATE import_runs SET finished_at = now(), summary = $2 WHERE id = $1', [
-        runId,
-        JSON.stringify(summary),
-      ]);
+      await em.query(
+        'UPDATE import_runs SET finished_at = now(), summary = $2 WHERE id = $1',
+        [runId, JSON.stringify(summary)],
+      );
       this.logger.log(
         `Carga ${runId}: ${summary.rowsRead} filas leídas, ${summary.imported} nuevas, ${summary.alreadyLoaded} ya cargadas, ` +
           `${summary.duplicates} duplicadas, ${summary.rejected} rechazadas`,
@@ -161,19 +179,27 @@ export class ImportService {
     const [header, ...data] = rows;
     const expected = CSV_HEADER.join(',');
     if (!header || header.record.map((h) => h.trim()).join(',') !== expected) {
-      throw new Error(`Encabezado del CSV inesperado. Se esperaba: ${expected}`);
+      throw new Error(
+        `Encabezado del CSV inesperado. Se esperaba: ${expected}`,
+      );
     }
     return data;
   }
 
   /** Devuelve true si el producto se insertó; false si ya existía (carga idempotente). */
-  private async upsertProduct(em: EntityManager, p: NormalizedProductRow): Promise<boolean> {
-    await em.query('INSERT INTO categories (code) VALUES ($1) ON CONFLICT DO NOTHING', [p.categoryCode]);
+  private async upsertProduct(
+    em: EntityManager,
+    p: NormalizedProductRow,
+  ): Promise<boolean> {
+    await em.query(
+      'INSERT INTO categories (code) VALUES ($1) ON CONFLICT DO NOTHING',
+      [p.categoryCode],
+    );
     await em.query(
       'INSERT INTO subcategories (code, category_code) VALUES ($1, $2) ON CONFLICT DO NOTHING',
       [p.subcategoryCode, p.categoryCode],
     );
-    const inserted = await em.query(
+    const inserted = await em.query<{ id: number }[]>(
       `INSERT INTO products (source_id, upc_code, upc_description, subcategory_code,
                              date_added, updated_date, added_by, modified_by)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -200,13 +226,22 @@ export class ImportService {
   private async seedUsers(em: EntityManager): Promise<void> {
     const users = [
       {
-        username: this.config.get('SEED_ADMIN_USERNAME', 'admin@prueba.local'),
-        password: this.config.get('SEED_ADMIN_PASSWORD', 'Admin123!'),
+        username: this.config.get<string>(
+          'SEED_ADMIN_USERNAME',
+          'admin@prueba.local',
+        ),
+        password: this.config.get<string>('SEED_ADMIN_PASSWORD', 'Admin123!'),
         role: Role.Admin,
       },
       {
-        username: this.config.get('SEED_MANAGER_USERNAME', 'manager@prueba.local'),
-        password: this.config.get('SEED_MANAGER_PASSWORD', 'Manager123!'),
+        username: this.config.get<string>(
+          'SEED_MANAGER_USERNAME',
+          'manager@prueba.local',
+        ),
+        password: this.config.get<string>(
+          'SEED_MANAGER_PASSWORD',
+          'Manager123!',
+        ),
         role: Role.Manager,
       },
     ];
@@ -221,7 +256,7 @@ export class ImportService {
   }
 
   private async totals(em: EntityManager): Promise<ImportSummary['totals']> {
-    const [row] = await em.query(`
+    const [row] = await em.query<ImportSummary['totals'][]>(`
       SELECT (SELECT count(*) FROM categories)::int    AS categories,
              (SELECT count(*) FROM subcategories)::int AS subcategories,
              (SELECT count(*) FROM products)::int      AS products,

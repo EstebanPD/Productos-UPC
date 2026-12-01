@@ -16,20 +16,32 @@ async function setup(user: unknown) {
   const repo = { createQueryBuilder: jest.fn(() => qb) };
   const jwt = new JwtService({
     secret: SECRET,
-    signOptions: { algorithm: 'HS256', expiresIn: '8h', issuer: JWT_ISSUER, audience: JWT_AUDIENCE },
+    signOptions: {
+      algorithm: 'HS256',
+      expiresIn: '8h',
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+    },
   });
   return { service: new AuthService(repo as never, jwt), jwt };
 }
 
 describe('AuthService.login', () => {
   const hash = bcrypt.hashSync('Admin123!', 4);
-  const admin = { id: 1, username: 'admin@prueba.local', role: Role.Admin, passwordHash: hash };
+  const admin = {
+    id: 1,
+    username: 'admin@prueba.local',
+    role: Role.Admin,
+    passwordHash: hash,
+  };
 
   it('devuelve un JWT HS256 con el rol y con expiración', async () => {
     const { service, jwt } = await setup(admin);
     const res = await service.login('admin@prueba.local', 'Admin123!');
     const [header] = res.accessToken.split('.');
-    expect(JSON.parse(Buffer.from(header, 'base64url').toString()).alg).toBe('HS256');
+    expect(JSON.parse(Buffer.from(header, 'base64url').toString()).alg).toBe(
+      'HS256',
+    );
     const payload = await jwt.verifyAsync(res.accessToken, { secret: SECRET });
     expect(payload).toMatchObject({ sub: 1, role: 'admin' });
     expect(payload.exp).toBeGreaterThan(payload.iat);

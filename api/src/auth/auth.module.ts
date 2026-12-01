@@ -32,7 +32,11 @@ import { JwtStrategy } from './jwt.strategy';
             issuer: JWT_ISSUER,
             audience: JWT_AUDIENCE,
           },
-          verifyOptions: { algorithms: ['HS256'], issuer: JWT_ISSUER, audience: JWT_AUDIENCE },
+          verifyOptions: {
+            algorithms: ['HS256'],
+            issuer: JWT_ISSUER,
+            audience: JWT_AUDIENCE,
+          },
         };
       },
     }),

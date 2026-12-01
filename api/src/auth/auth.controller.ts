@@ -1,4 +1,12 @@
-import { Body, Controller, Get, HttpCode, HttpException, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpException,
+  HttpStatus,
+  Post,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
@@ -35,7 +43,8 @@ export class AuthController {
       {
         statusCode: HttpStatus.METHOD_NOT_ALLOWED,
         error: 'Method Not Allowed',
-        message: 'Usa POST /auth/login con { "username", "password" } en el body',
+        message:
+          'Usa POST /auth/login con { "username", "password" } en el body',
       },
       HttpStatus.METHOD_NOT_ALLOWED,
     );

@@ -50,11 +50,15 @@ function printSummary(s: ImportSummary): void {
   ];
   if (s.rejectedRows.length) {
     out.push('--- Filas rechazadas (quedan guardadas en import_rows) ---');
-    for (const r of s.rejectedRows) out.push(`  línea ${r.line} (Id ${r.sourceId}): ${r.errors.join('; ')}`);
+    for (const r of s.rejectedRows)
+      out.push(`  línea ${r.line} (Id ${r.sourceId}): ${r.errors.join('; ')}`);
   }
   if (s.warningRows.length) {
     out.push('--- Advertencias ---');
-    for (const r of s.warningRows) out.push(`  línea ${r.line} (Id ${r.sourceId}): ${r.warnings.join('; ')}`);
+    for (const r of s.warningRows)
+      out.push(
+        `  línea ${r.line} (Id ${r.sourceId}): ${r.warnings.join('; ')}`,
+      );
   }
   out.push('=====================================================', '');
   console.log(out.join('\n'));

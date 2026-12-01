@@ -23,7 +23,12 @@ export class Product {
   @Column({ name: 'upc_code', type: 'char', length: 12, unique: true })
   upcCode!: string;
 
-  @Column({ name: 'upc_description', type: 'varchar', length: 200, nullable: true })
+  @Column({
+    name: 'upc_description',
+    type: 'varchar',
+    length: 200,
+    nullable: true,
+  })
   upcDescription!: string | null;
 
   @Column({ name: 'subcategory_code', type: 'varchar', length: 30 })
