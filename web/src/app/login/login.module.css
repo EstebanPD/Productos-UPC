@@ -1,0 +1,43 @@
+.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 119px, var(--line) 119px 120px),
+    var(--paper);
+}
+.card {
+  width: min(400px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.strip {
+  background: var(--shelf);
+  padding: 1rem 1.75rem 0.75rem;
+  color: var(--ink);
+}
+.barcode {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+.body {
+  padding: 1.5rem 1.75rem 1.75rem;
+}
+.title {
+  font-size: var(--step-3);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.015em;
+}
+.lead {
+  margin: 0.375rem 0 1.5rem;
+  color: var(--ink-soft);
+}
+.form {
+  display: grid;
+  gap: 1rem;
+}
