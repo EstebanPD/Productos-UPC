@@ -7,7 +7,6 @@ import {
   HttpCode,
   Param,
   ParseIntPipe,
-  Patch,
   Post,
   Put,
 } from '@nestjs/common';
@@ -44,17 +43,12 @@ export class ProductsController {
     return this.products.create(dto, user);
   }
 
+  /**
+   * Solo PUT: la regla de negocio exige upcCode, categoryCode y subCategoryCode
+   * también al editar, así que la actualización siempre envía el producto
+   * completo (reemplazo), que es la semántica de PUT y no la de PATCH.
+   */
   @Put(':id')
-  @Roles(Role.Admin)
-  replace(
-    @Param('id', idPipe) id: number,
-    @Body() dto: UpdateProductDto,
-    @CurrentUser() user: AuthUser,
-  ) {
-    return this.products.update(id, dto, user);
-  }
-
-  @Patch(':id')
   @Roles(Role.Admin)
   update(
     @Param('id', idPipe) id: number,

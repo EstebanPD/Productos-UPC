@@ -115,7 +115,7 @@ Respuesta del login:
 | GET | `/products` | Sí | admin, manager | 200, 401 |
 | GET | `/products/:id` | Sí | admin, manager | 200, 400, 401, 404 |
 | POST | `/products` | Sí | admin | 201, 400, 401, 403, 409 |
-| PUT / PATCH | `/products/:id` | Sí | admin | 200, 400, 401, 403, 404, 409 |
+| PUT | `/products/:id` | Sí | admin | 200, 400, 401, 403, 404, 409 |
 | DELETE | `/products/:id` | Sí | admin | 204, 401, 403, 404 |
 | GET | `/categories` | Sí | admin, manager | 200, 401 |
 | GET | `/categories/:categoryCode/subcategories` | Sí | admin, manager | 200, 401, 404 |
@@ -202,6 +202,7 @@ El enunciado pide varias cosas que contradicen prácticas básicas de seguridad 
 | CORS desde cualquier origen | Solo el origen del Front (`CORS_ORIGIN`) | Mínimo privilegio |
 | El Front envía `DateAdded`, `AddedBy`, `UpdatedDate`, `ModifiedBy` | Los fija el servidor (hora UTC + usuario del token); el Front los muestra en solo lectura | La auditoría no debe poder falsificarse |
 | El Front descarga todo el listado para validar el UPC | La API valida y responde 409; el Front muestra el error en el campo | Evita carreras y no escala; la base tiene la última palabra (UNIQUE) |
+| `PUT / PATCH` para actualizar | Solo `PUT /products/:id` con el producto completo | La regla exige `upcCode`, `categoryCode` y `subCategoryCode` al editar: es un reemplazo, que es lo que significa PUT. Un PATCH que exige todos los campos sería engañoso |
 | `UpcCode` como campo numérico | `char(12)` con `CHECK '^[0-9]{12}$'` | Un número pierde los ceros a la izquierda (el Id 102 es `010433218194`) |
 | `.env` dentro del repositorio | Valores por defecto de desarrollo en `docker-compose.yml` + `.env.example` | Levanta sin configurar nada y no se versionan secretos |
 | Endpoint `POST /load` sin token | Worker dedicado que corre al levantar el stack | No exponer una operación masiva sin autenticación |

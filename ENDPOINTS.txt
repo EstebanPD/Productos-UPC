@@ -61,10 +61,10 @@ POST /products                                    [solo admin]
     403  el usuario es manager
     409  el UPC ya existe
 
-PUT /products/:id
-PATCH /products/:id                               [solo admin]
-  Actualiza un producto. Recibe el mismo body que POST: upcCode,
-  categoryCode y subCategoryCode también son obligatorios al editar.
+PUT /products/:id                                 [solo admin]
+  Actualiza un producto. Recibe el producto completo, con el mismo body
+  que POST: upcCode, categoryCode y subCategoryCode también son
+  obligatorios al editar. No hay PATCH (ver ia/decisiones.md).
   Actualiza updatedDate y modifiedBy.
   Errores: 400, 403, 404 y 409, igual que en la creación.
 

@@ -59,7 +59,7 @@ export async function saveProductAction(
   let saved: Product;
   try {
     saved = await apiFetch<Product>(id ? `/products/${id}` : '/products', {
-      method: id ? 'PATCH' : 'POST',
+      method: id ? 'PUT' : 'POST',
       body: JSON.stringify({ ...data, upcDescription: data.upcDescription || undefined }),
     });
   } catch (err) {
