@@ -22,6 +22,22 @@ services:
       timeout: 3s
       retries: 10
 
+  # Worker: aplica migraciones, procesa data/productos.csv y termina.
+  # Se puede volver a ejecutar sin duplicar: docker compose run --rm csv-worker
+  csv-worker:
+    build: ./api
+    container_name: prueba-upc-csv-worker
+    command: ["node", "dist/worker/main.js"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@db:5432/${POSTGRES_DB:-productos_upc}
+      CSV_PATH: /data/productos.csv
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   # Opcional: cliente web para inspeccionar la base de datos.
   # Se levanta con: docker compose --profile tools up -d
   adminer:
