@@ -18,7 +18,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "worker": "node dist/worker/main.js",
-    "worker:dev": "ts-node -r tsconfig-paths/register src/worker/main.ts",
+    "worker:dev": "ts-node src/worker/main.ts",
     "load": "nest build && node dist/worker/main.js",
     "migration:run": "typeorm-ts-node-commonjs migration:run -d src/database/data-source.ts",
     "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/database/data-source.ts"
