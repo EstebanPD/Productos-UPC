@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { inRange, isDay, rangeError } from '@/lib/date-range';
 import { formatUtc } from '@/lib/format';
-import { DeleteProductButton } from './DeleteProductButton';
+import { SORT_COOKIE, SORT_OPTIONS, isSortKey, sortProducts, sortStateFor, toggleSort, type SortKey } from '@/lib/sort';
 import type { Category, Product } from '@/lib/types';
+import { DeleteProductButton } from './DeleteProductButton';
 import styles from './ProductTable.module.css';
 
 interface Props {
@@ -13,17 +15,25 @@ interface Props {
   categories: Category[];
   canEdit: boolean;
   highlightId?: number;
+  initialSort: SortKey;
 }
 
-export function ProductTable({ products, categories, canEdit, highlightId }: Props) {
+const ONE_YEAR = 60 * 60 * 24 * 365;
+
+export function ProductTable({ products, categories, canEdit, highlightId, initialSort }: Props) {
   const params = useSearchParams();
   const pathname = usePathname();
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [category, setCategory] = useState(params.get('categoria') ?? '');
   const [subcategory, setSubcategory] = useState(params.get('subcategoria') ?? '');
+  const [from, setFrom] = useState(isDay(params.get('desde')) ? params.get('desde')! : '');
+  const [to, setTo] = useState(isDay(params.get('hasta')) ? params.get('hasta')! : '');
+  const [sort, setSort] = useState<SortKey>(initialSort);
 
   // Solo las subcategorías de la categoría elegida.
   const subcategories = categories.find((c) => c.code === category)?.subcategories ?? [];
+  const dateError = rangeError(from, to);
+  const hasFilters = Boolean(query.trim() || category || subcategory || from || to);
 
   // Los filtros viven en la URL para poder compartir o recargar la vista.
   useEffect(() => {
@@ -31,19 +41,58 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
     if (query.trim()) next.set('q', query.trim());
     if (category) next.set('categoria', category);
     if (subcategory) next.set('subcategoria', subcategory);
+    if (from) next.set('desde', from);
+    if (to) next.set('hasta', to);
     const qs = next.toString();
     window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname);
-  }, [query, category, subcategory, pathname]);
+  }, [query, category, subcategory, from, to, pathname]);
+
+  // El orden es una preferencia: se guarda en una cookie (1 año) que el servidor
+  // lee al entrar, así la tabla ya llega ordenada y no "salta" al cargar.
+  const changeSort = (value: SortKey) => {
+    setSort(value);
+    document.cookie = `${SORT_COOKIE}=${value}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+  };
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return products.filter(
+    const filtered = products.filter(
       (p) =>
         (!category || p.categoryCode === category) &&
         (!subcategory || p.subCategoryCode === subcategory) &&
-        (!q || p.upcCode.includes(q) || (p.upcDescription ?? '').toLowerCase().includes(q)),
+        (!q || p.upcCode.includes(q) || (p.upcDescription ?? '').toLowerCase().includes(q)) &&
+        (dateError !== null || inRange(p.updatedDate, from, to)),
     );
-  }, [products, query, category, subcategory]);
+    return sortProducts(filtered, sort);
+  }, [products, query, category, subcategory, from, to, dateError, sort]);
+
+  const clearFilters = () => {
+    setQuery('');
+    setCategory('');
+    setSubcategory('');
+    setFrom('');
+    setTo('');
+  };
+
+  // Función (no componente) para que el botón no se vuelva a montar y conserve el foco.
+  const sortHeader = (field: 'alta' | 'modificacion', label: string) => {
+    const state = sortStateFor(sort, field);
+    return (
+      <th scope="col" aria-sort={state}>
+        <button
+          type="button"
+          className={styles.sortButton}
+          onClick={() => changeSort(toggleSort(sort, field))}
+          title={`Ordenar por ${label.toLowerCase()}`}
+        >
+          {label}
+          <span aria-hidden="true" className={styles.sortIcon} data-state={state}>
+            {state === 'ascending' ? '↑' : state === 'descending' ? '↓' : '↕'}
+          </span>
+        </button>
+      </th>
+    );
+  };
 
   return (
     <section aria-labelledby="listado">
@@ -51,7 +100,7 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
         Listado de productos
       </h2>
       <div className={styles.filters}>
-        <div className="field">
+        <div className={`field ${styles.search}`}>
           <label htmlFor="buscar">Buscar</label>
           <input
             id="buscar"
@@ -107,11 +156,79 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
             </span>
           )}
         </div>
-        <p className={styles.count} aria-live="polite">
-          {rows.length === products.length
-            ? `${products.length} productos`
-            : `${rows.length} de ${products.length} productos`}
-        </p>
+
+        <fieldset className={styles.range}>
+          <legend>Modificado entre (UTC)</legend>
+          <div className={styles.rangeInputs}>
+            <div className="field">
+              <label htmlFor="filtro-desde" className="visually-hidden">
+                Modificado desde
+              </label>
+              <input
+                id="filtro-desde"
+                type="date"
+                className="input"
+                value={from}
+                max={to || undefined}
+                onChange={(e) => setFrom(e.target.value)}
+                aria-invalid={Boolean(dateError)}
+                aria-describedby={dateError ? 'filtro-fechas-error' : undefined}
+              />
+            </div>
+            <span aria-hidden="true" className={styles.rangeSep}>
+              a
+            </span>
+            <div className="field">
+              <label htmlFor="filtro-hasta" className="visually-hidden">
+                Modificado hasta
+              </label>
+              <input
+                id="filtro-hasta"
+                type="date"
+                className="input"
+                value={to}
+                min={from || undefined}
+                onChange={(e) => setTo(e.target.value)}
+                aria-invalid={Boolean(dateError)}
+                aria-describedby={dateError ? 'filtro-fechas-error' : undefined}
+              />
+            </div>
+          </div>
+          {dateError && (
+            <span id="filtro-fechas-error" className="error" role="alert">
+              {dateError}
+            </span>
+          )}
+        </fieldset>
+
+        <div className="field">
+          <label htmlFor="orden">Ordenar por</label>
+          <select
+            id="orden"
+            className="input"
+            value={sort}
+            onChange={(e) => isSortKey(e.target.value) && changeSort(e.target.value)}
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className={styles.summary}>
+          <p className={styles.count} aria-live="polite">
+            {rows.length === products.length
+              ? `${products.length} productos`
+              : `${rows.length} de ${products.length} productos`}
+          </p>
+          {hasFilters && (
+            <button type="button" className="btn btn-quiet" onClick={clearFilters}>
+              Limpiar filtros
+            </button>
+          )}
+        </div>
       </div>
 
       <div className={styles.scroller}>
@@ -122,8 +239,8 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
               <th scope="col">Código UPC</th>
               <th scope="col">Categoría</th>
               <th scope="col">SubCategoría</th>
-              <th scope="col">Alta</th>
-              <th scope="col">Modificación</th>
+              {sortHeader('alta', 'Alta')}
+              {sortHeader('modificacion', 'Modificación')}
               <th scope="col">
                 <span className="visually-hidden">Acciones</span>
               </th>
@@ -163,8 +280,8 @@ export function ProductTable({ products, categories, canEdit, highlightId }: Pro
         </table>
         {rows.length === 0 && (
           <p className={styles.empty}>
-            Ningún producto coincide con la búsqueda. Prueba con otro nombre o código, o quita los filtros de
-            categoría y subcategoría.
+            Ningún producto coincide con los filtros. Prueba con otro nombre o código, amplía el rango de fechas o
+            usa &quot;Limpiar filtros&quot;.
           </p>
         )}
       </div>

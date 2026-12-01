@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Flash } from '@/components/Flash';
 import { PageHeader } from '@/components/PageHeader';
 import { ProductTable } from '@/components/ProductTable';
 import { getCategories, getProducts, getSessionUser } from '@/lib/api';
+import { DEFAULT_SORT, SORT_COOKIE, isSortKey } from '@/lib/sort';
 
 export const metadata: Metadata = { title: 'Productos' };
 
@@ -18,6 +20,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     searchParams,
   ]);
   const canEdit = user.role === 'admin';
+  const savedSort = (await cookies()).get(SORT_COOKIE)?.value;
+  const initialSort = isSortKey(savedSort) ? savedSort : DEFAULT_SORT;
 
   const flash = params.creado
     ? 'Producto creado. Aparece resaltado en el listado.'
@@ -47,7 +51,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       />
       {flash && <Flash message={flash} />}
       <Suspense>
-        <ProductTable products={products} categories={categories} canEdit={canEdit} highlightId={highlightId} />
+        <ProductTable
+          products={products}
+          categories={categories}
+          canEdit={canEdit}
+          highlightId={highlightId}
+          initialSort={initialSort}
+        />
       </Suspense>
     </>
   );
