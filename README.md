@@ -148,14 +148,12 @@ Un error inesperado devuelve `500` con un `errorId`; el detalle técnico complet
 ```bash
 docker compose up -d db                 # solo la base
 
-cd api
-cp .env.example .env
+cd api                                  # usa api/.env (incluido en el repo)
 npm ci
 npm run load                            # compila, migra y carga el CSV
 npm run start:dev                       # http://localhost:3000
 
-cd ../web
-cp .env.example .env.local
+cd ../web                               # usa web/.env (incluido en el repo)
 npm ci
 npm run dev                             # http://localhost:3001
 ```
@@ -167,9 +165,11 @@ cd api
 npm test
 ```
 
-35 pruebas unitarias (Jest) que cubren la validación del CSV, los campos obligatorios, el UPC único, el login y los permisos por rol.
+49 pruebas unitarias (Jest) que cubren la validación del CSV, los campos obligatorios, el UPC único, el login, los permisos por rol y la administración de categorías y usuarios.
 
 ## Variables de entorno
+
+`api/.env` y `web/.env` vienen en el repositorio para poder levantar cada parte por separado sin configurar nada. Solo contienen valores de **desarrollo** que ya están públicos en `docker-compose.yml` y en el enunciado (base local, usuarios de prueba, un `JWT_SECRET` de desarrollo). En cualquier otro ambiente se definen como variables de entorno reales, que tienen prioridad sobre el archivo, y el `JWT_SECRET` debe cambiarse.
 
 | Variable | Servicio | Por defecto (solo desarrollo) | Descripción |
 |---|---|---|---|
@@ -239,7 +239,7 @@ El enunciado pide varias cosas que contradicen prácticas básicas de seguridad 
 | El Front descarga todo el listado para validar el UPC | La API valida y responde 409; el Front muestra el error en el campo | Evita carreras y no escala; la base tiene la última palabra (UNIQUE) |
 | `PUT / PATCH` para actualizar | Solo `PUT /products/:id` con el producto completo | La regla exige `upcCode`, `categoryCode` y `subCategoryCode` al editar: es un reemplazo, que es lo que significa PUT. Un PATCH que exige todos los campos sería engañoso |
 | `UpcCode` como campo numérico | `char(12)` con `CHECK '^[0-9]{12}$'` | Un número pierde los ceros a la izquierda (el Id 102 es `010433218194`) |
-| `.env` dentro del repositorio | Valores por defecto de desarrollo en `docker-compose.yml` + `.env.example` | Levanta sin configurar nada y no se versionan secretos |
+| `.env` dentro del repositorio | `api/.env` y `web/.env` solo con valores de desarrollo, los mismos que ya están en `docker-compose.yml` y en el enunciado | Se puede levantar cada parte por separado sin configurar nada, y no se publica ningún secreto real |
 | Endpoint `POST /load` sin token | Worker dedicado que corre al levantar el stack | No exponer una operación masiva sin autenticación |
 
 Sobre el CSV ("cargar todas las filas tal como vienen"): las 120 filas se guardan intactas en `import_rows`, pero solo pasan al catálogo las que cumplen las reglas de negocio. Normalizaciones automáticas (sin adivinar): recortar espacios, pasar códigos a mayúsculas y reparar una descripción con una coma sin comillas cuando el resultado es inequívoco. Se rechaza (con motivo) lo que no se puede corregir sin inventar datos: UPC de 11 dígitos, en notación científica o con letras; Categoría o SubCategoría vacías o que no se corresponden; fechas que no son ISO 8601; y un UPC repetido con datos distintos (se conserva el primero).
