@@ -143,6 +143,27 @@ Formato de error:
 
 Un error inesperado devuelve `500` con un `errorId`; el detalle técnico completo queda en el log de la API (`docker compose logs api`) junto a ese `errorId`.
 
+## Colección de Postman
+
+En la raíz está [`productos-upc.postman_collection.json`](productos-upc.postman_collection.json), con los 43 requests de la API agrupados por carpeta: Auth, Productos, Catálogo, Administración de categorías, Administración de usuarios, Monitoreo y Seguridad. Cada uno lleva su descripción y los casos de error esperados (400, 401, 403, 404, 405, 409).
+
+**Postman**
+
+1. Levanta el proyecto (con Docker o por separado) para que la API responda en `http://localhost:3000`.
+2. En Postman: **Import** → elige el archivo.
+3. Ejecuta **Auth → Login admin** y **Auth → Login manager**. Postman guarda los tokens solo en las variables `token` y `managerToken` de la colección.
+4. Prueba cualquier request. Las carpetas de administración se pueden correr completas con el **Runner**: crean una categoría `HOG`, una subcategoría `HOG-LIM` y un manager de prueba, y al final los eliminan.
+
+**Hoppscotch** (online): **Collections → Import → Postman collection**. Hoppscotch no ejecuta los scripts de Postman, así que después del login copia el `accessToken` a la variable `token` (o `managerToken`). Desde el navegador, la API solo acepta el origen del Front (`CORS_ORIGIN`): activa la extensión o el proxy de Hoppscotch, o levanta la API con `CORS_ORIGIN=http://localhost:3001,https://hoppscotch.io`.
+
+**Línea de comandos** (opcional):
+
+```bash
+npx newman run productos-upc.postman_collection.json --folder Auth --folder "Administración de usuarios (admin)"
+```
+
+Las variables `baseUrl`, `productId`, `categoryCode`, `subcategoryCode`, `newCategoryCode`, `newSubcategoryCode` y `newUsername` se pueden cambiar en la pestaña **Variables** de la colección.
+
 ## Desarrollo sin Docker (API y Front)
 
 ```bash
@@ -247,9 +268,10 @@ Sobre el CSV ("cargar todas las filas tal como vienen"): las 120 filas se guarda
 ## Estructura
 
 ```
-api/            NestJS: auth, catalog, products, health, import (worker), database (migraciones)
-web/            Next.js: app/(app)/products, app/login, components, lib
+api/            NestJS: auth, catalog, products, users, health, import (worker), database (migraciones)
+web/            Next.js: app/(app)/products, categories y users, app/login, components, lib
 data/           productos.csv entregado
 ia/             uso de IA: prompts, planes y decisiones
 docker-compose.yml
+productos-upc.postman_collection.json   colección con todos los endpoints
 ```
