@@ -7,6 +7,7 @@ import { ImportRun } from '../import/entities/import-run.entity';
 import { ImportRow } from '../import/entities/import-row.entity';
 import { InitialSchema1764600000000 } from '../database/migrations/1764600000000-InitialSchema';
 import { CatalogNames1764700000000 } from '../database/migrations/1764700000000-CatalogNames';
+import { UserPasswordChangedAt1764800000000 } from '../database/migrations/1764800000000-UserPasswordChangedAt';
 
 export const ENTITIES = [
   Category,
@@ -26,7 +27,11 @@ export function buildDataSourceOptions(
       env.DATABASE_URL ??
       'postgresql://prueba:prueba123@localhost:5432/productos_upc',
     entities: ENTITIES,
-    migrations: [InitialSchema1764600000000, CatalogNames1764700000000],
+    migrations: [
+      InitialSchema1764600000000,
+      CatalogNames1764700000000,
+      UserPasswordChangedAt1764800000000,
+    ],
     // El esquema solo cambia con migraciones: nunca sincronizar automáticamente.
     synchronize: false,
     migrationsRun: false,
