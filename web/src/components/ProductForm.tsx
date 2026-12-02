@@ -167,7 +167,7 @@ export function ProductForm({ categories, product, username }: Props) {
               <option value="">Elige una categoría</option>
               {categories.map((c) => (
                 <option key={c.code} value={c.code}>
-                  {c.code}
+                  {c.name ? `${c.code} · ${c.name}` : c.code}
                 </option>
               ))}
             </select>

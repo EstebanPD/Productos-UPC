@@ -128,7 +128,7 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
             <option value="">Todas</option>
             {categories.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.code}
+                {c.name ? `${c.code} · ${c.name}` : c.code}
               </option>
             ))}
           </select>

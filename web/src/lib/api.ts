@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { API_URL, SESSION_COOKIE } from './config';
-import type { ApiErrorBody, Category, Product, SessionUser } from './types';
+import type { ApiErrorBody, Category, CategoryNode, Product, SessionUser } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -43,6 +43,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 export const getSessionUser = cache(() => apiFetch<SessionUser>('/auth/me'));
 export const getProducts = () => apiFetch<Product[]>('/products');
 export const getCategories = cache(() => apiFetch<Category[]>('/categories'));
+export const getCategoryTree = () => apiFetch<CategoryNode[]>('/categories/tree');
 
 export async function getProduct(id: string): Promise<Product | null> {
   if (!/^\d+$/.test(id)) return null;

@@ -1,0 +1,243 @@
+.layout {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 920px;
+}
+.status:empty {
+  display: none;
+}
+.h2 {
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+.card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.formRow {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+}
+.submit {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 1.75rem;
+}
+.upper {
+  text-transform: uppercase;
+}
+.upper::placeholder {
+  text-transform: none;
+}
+
+.list {
+  display: grid;
+  gap: 1rem;
+}
+.listHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.count {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* Cada categoría es una "etiqueta de góndola": franja amarilla con el código. */
+.category {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--shelf);
+  border-radius: var(--radius);
+}
+.catHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.catTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.code {
+  padding: 0.125rem 0.5rem;
+  background: var(--shelf);
+  color: var(--shelf-ink);
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: 0.04em;
+}
+.name {
+  font-size: var(--step-1);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.unnamed {
+  color: var(--muted);
+  font-weight: 500;
+  font-style: italic;
+}
+.meta {
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+.danger {
+  color: var(--danger);
+}
+.danger:hover {
+  color: #8f1c13;
+}
+
+.subs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.sub {
+  border-bottom: 1px solid var(--line);
+}
+.subRow {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.25rem 0;
+}
+.subCode {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.subName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.empty {
+  margin: 0;
+  color: var(--muted);
+}
+.addSub {
+  justify-self: start;
+}
+.inlineForm {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0.75rem;
+  padding: 1rem;
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+}
+.inlineForm .formRow {
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) auto;
+}
+.inlineForm .formRow:has(> :nth-child(2):last-child) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.prefixed {
+  display: flex;
+  align-items: stretch;
+}
+.prefix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.625rem;
+  background: var(--shelf);
+  color: var(--shelf-ink);
+  border: 1px solid var(--line-strong);
+  border-right: 0;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  font-weight: 700;
+}
+.prefixed .input {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.dialog {
+  width: min(440px, calc(100vw - 2rem));
+  border: 0;
+  border-top: 6px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: rgba(23, 33, 44, 0.55);
+}
+.dialogTitle {
+  font-size: var(--step-2);
+}
+.dialogBody {
+  margin: 0.75rem 0 1.25rem;
+  color: var(--ink-soft);
+}
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .formRow,
+  .inlineForm .formRow,
+  .inlineForm .formRow:has(> :nth-child(2):last-child) {
+    grid-template-columns: 1fr;
+  }
+  .submit {
+    padding-top: 0;
+  }
+  .subRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'code meta'
+      'name actions';
+    row-gap: 0.125rem;
+    padding: 0.5rem 0;
+  }
+  .subCode {
+    grid-area: code;
+  }
+  .subName {
+    grid-area: name;
+  }
+  .subRow > .meta {
+    grid-area: meta;
+    justify-self: end;
+  }
+  .subRow > .rowActions {
+    grid-area: actions;
+  }
+  .card,
+  .category {
+    padding: 1rem;
+  }
+}

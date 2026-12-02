@@ -43,9 +43,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         }
         actions={
           canEdit && (
-            <Link href="/products/new" className="btn btn-primary">
-              Nuevo producto
-            </Link>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <Link href="/categories" className="btn btn-secondary">
+                Administrar categorías
+              </Link>
+              <Link href="/products/new" className="btn btn-primary">
+                Nuevo producto
+              </Link>
+            </div>
           )
         }
       />

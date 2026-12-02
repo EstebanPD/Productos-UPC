@@ -20,7 +20,19 @@ export interface Product {
 
 export interface Category {
   code: string;
+  name: string | null;
   subcategories: string[];
+}
+
+/** Nodo del árbol de administración de catálogos (GET /categories/tree). */
+export interface CatalogNode {
+  code: string;
+  name: string | null;
+  productCount: number;
+}
+
+export interface CategoryNode extends CatalogNode {
+  subcategories: CatalogNode[];
 }
 
 export interface FieldErrors {
