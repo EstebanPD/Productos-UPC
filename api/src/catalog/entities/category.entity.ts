@@ -6,6 +6,9 @@ export class Category {
   @PrimaryColumn({ type: 'varchar', length: 20 })
   code!: string;
 
+  @Column({ type: 'varchar', length: 80, nullable: true })
+  name!: string | null;
+
   @Column({ name: 'created_at', type: 'timestamptz', default: () => 'now()' })
   createdAt!: Date;
 
