@@ -32,7 +32,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     },
   });
 
-  if (res.status === 401) redirect('/login?motivo=sesion');
+  if (res.status === 401) redirect('/login?reason=session');
   if (res.status === 204) return undefined as T;
 
   const body = await res.json().catch(() => ({ statusCode: res.status }));

@@ -7,7 +7,7 @@ export function middleware(req: NextRequest) {
   const hasSession = req.cookies.has(SESSION_COOKIE);
   const isLogin = req.nextUrl.pathname === '/login';
   if (!hasSession && !isLogin) return NextResponse.redirect(new URL('/login', req.url));
-  if (hasSession && isLogin && !req.nextUrl.searchParams.has('motivo')) {
+  if (hasSession && isLogin && !req.nextUrl.searchParams.has('reason')) {
     return NextResponse.redirect(new URL('/products', req.url));
   }
   return NextResponse.next();

@@ -27,10 +27,10 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
   const params = useSearchParams();
   const pathname = usePathname();
   const [query, setQuery] = useState(params.get('q') ?? '');
-  const [category, setCategory] = useState(params.get('categoria') ?? '');
-  const [subcategory, setSubcategory] = useState(params.get('subcategoria') ?? '');
-  const [from, setFrom] = useState(isDay(params.get('desde')) ? params.get('desde')! : '');
-  const [to, setTo] = useState(isDay(params.get('hasta')) ? params.get('hasta')! : '');
+  const [category, setCategory] = useState(params.get('category') ?? '');
+  const [subcategory, setSubcategory] = useState(params.get('subcategory') ?? '');
+  const [from, setFrom] = useState(isDay(params.get('from')) ? params.get('from')! : '');
+  const [to, setTo] = useState(isDay(params.get('to')) ? params.get('to')! : '');
   const [sort, setSort] = useState<SortKey>(initialSort);
   const [page, setPage] = useState(1);
   // En celular los filtros empiezan plegados para que la lista se vea sin desplazarse.
@@ -47,10 +47,10 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
   useEffect(() => {
     const next = new URLSearchParams();
     if (query.trim()) next.set('q', query.trim());
-    if (category) next.set('categoria', category);
-    if (subcategory) next.set('subcategoria', subcategory);
-    if (from) next.set('desde', from);
-    if (to) next.set('hasta', to);
+    if (category) next.set('category', category);
+    if (subcategory) next.set('subcategory', subcategory);
+    if (from) next.set('from', from);
+    if (to) next.set('to', to);
     const qs = next.toString();
     window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname);
   }, [query, category, subcategory, from, to, pathname]);

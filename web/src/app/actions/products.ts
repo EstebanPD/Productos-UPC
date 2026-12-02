@@ -68,7 +68,7 @@ export async function saveProductAction(
   }
 
   revalidatePath('/products');
-  redirect(`/products?${id ? 'actualizado' : 'creado'}=${saved.id}`);
+  redirect(`/products?${id ? 'updated' : 'created'}=${saved.id}`);
 }
 
 export async function deleteProductAction(id: number): Promise<{ message?: string }> {
@@ -79,5 +79,5 @@ export async function deleteProductAction(id: number): Promise<{ message?: strin
     if (!(err instanceof ApiError)) throw err;
   }
   revalidatePath('/products');
-  redirect('/products?eliminado=1');
+  redirect('/products?deleted=1');
 }

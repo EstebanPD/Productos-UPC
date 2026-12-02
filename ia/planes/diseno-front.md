@@ -23,7 +23,7 @@
 
 Corregido tras la revisión:
 - Enlace "Saltar al contenido" y `main` enfocable.
-- Filtros del listado sincronizados con la URL (`?q=&categoria=`).
+- Filtros del listado sincronizados con la URL (`?q=&category=&subcategory=&from=&to=`, en inglés por convención web).
 - `translate="no"` en códigos UPC y de categoría.
 - Aviso de cambios sin guardar en el formulario (`beforeunload`).
 - `overscroll-behavior: contain` en el diálogo de eliminar; `-webkit-tap-highlight-color` explícito.

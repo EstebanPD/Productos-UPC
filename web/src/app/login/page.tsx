@@ -5,9 +5,9 @@ import styles from './login.module.css';
 
 export const metadata: Metadata = { title: 'Iniciar sesión' };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ motivo?: string }> }) {
-  const { motivo } = await searchParams;
-  const notice = motivo === 'sesion' ? 'Tu sesión terminó. Vuelve a iniciar sesión para continuar.' : undefined;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ reason?: string }> }) {
+  const { reason } = await searchParams;
+  const notice = reason === 'session' ? 'Tu sesión terminó. Vuelve a iniciar sesión para continuar.' : undefined;
 
   return (
     <main className={styles.page}>

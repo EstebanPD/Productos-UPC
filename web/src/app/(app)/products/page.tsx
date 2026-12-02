@@ -12,7 +12,7 @@ import { getTimeZone } from '@/lib/timezone-server';
 
 export const metadata: Metadata = { title: 'Productos' };
 
-type Search = Promise<{ creado?: string; actualizado?: string; eliminado?: string }>;
+type Search = Promise<{ created?: string; updated?: string; deleted?: string }>;
 
 export default async function ProductsPage({ searchParams }: { searchParams: Search }) {
   const [user, products, categories, params, timeZone] = await Promise.all([
@@ -26,14 +26,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const savedSort = (await cookies()).get(SORT_COOKIE)?.value;
   const initialSort = isSortKey(savedSort) ? savedSort : DEFAULT_SORT;
 
-  const flash = params.creado
+  const flash = params.created
     ? 'Producto creado. Aparece resaltado en el listado.'
-    : params.actualizado
+    : params.updated
       ? 'Cambios guardados. El producto aparece resaltado en el listado.'
-      : params.eliminado
+      : params.deleted
         ? 'Producto eliminado del catálogo.'
         : null;
-  const highlightId = Number(params.creado ?? params.actualizado) || undefined;
+  const highlightId = Number(params.created ?? params.updated) || undefined;
   const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
   const stats = [
     { label: 'Productos', value: products.length },
