@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef, useState, useTransition } from 'react';
+import { CircleAlert, Trash2, TriangleAlert } from 'lucide-react';
 import { deleteProductAction } from '@/app/actions/products';
-import styles from './DeleteProductButton.module.css';
 
 interface Props {
   id: number;
@@ -26,28 +26,34 @@ export function DeleteProductButton({ id, name, variant = 'button' }: Props) {
     <>
       <button
         type="button"
-        className={variant === 'link' ? styles.link : 'btn btn-secondary'}
+        className={variant === 'link' ? 'btn btn-quiet btn-icon btn-danger-ghost' : 'btn btn-secondary'}
         aria-label={variant === 'link' ? `Eliminar ${name}` : undefined}
+        title={variant === 'link' ? 'Eliminar' : undefined}
         onClick={() => {
           setError(null);
           dialogRef.current?.showModal();
         }}
       >
-        {variant === 'link' ? 'Eliminar' : 'Eliminar producto'}
+        <Trash2 aria-hidden="true" />
+        {variant === 'button' && 'Eliminar producto'}
       </button>
-      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={`del-title-${id}`}>
-        <h2 id={`del-title-${id}`} className={styles.title}>
+      <dialog ref={dialogRef} className="dialog" aria-labelledby={`del-title-${id}`}>
+        <span className="dialog-icon" aria-hidden="true">
+          <TriangleAlert />
+        </span>
+        <h2 id={`del-title-${id}`} className="dialog-title">
           ¿Eliminar este producto?
         </h2>
-        <p className={styles.body}>
+        <p className="dialog-body">
           Vas a eliminar <strong>{name}</strong> del catálogo. Esta acción no se puede deshacer.
         </p>
         {error && (
-          <p className="notice notice-error" role="alert">
-            {error}
-          </p>
+          <div className="notice notice-error" role="alert">
+            <CircleAlert aria-hidden="true" />
+            <p>{error}</p>
+          </div>
         )}
-        <div className={styles.actions}>
+        <div className="dialog-actions">
           <button
             type="button"
             className="btn btn-secondary"

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
+import { FolderTree, Plus } from 'lucide-react';
 import { Suspense } from 'react';
 import { Flash } from '@/components/Flash';
 import { PageHeader } from '@/components/PageHeader';
@@ -35,16 +36,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         : null;
   const highlightId = Number(params.created ?? params.updated) || undefined;
   const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const stats = [
-    { label: 'Productos', value: products.length },
-    { label: 'Categorías', value: categories.length },
-    { label: 'SubCategorías', value: categories.reduce((n, c) => n + c.subcategories.length, 0) },
-    {
-      label: 'Modificados',
-      value: products.filter((p) => Date.parse(p.updatedDate) >= monthAgo).length,
-      hint: 'en los últimos 30 días',
-    },
-  ];
+  const countByCategory = new Map<string, number>();
+  for (const p of products) countByCategory.set(p.categoryCode, (countByCategory.get(p.categoryCode) ?? 0) + 1);
 
   return (
     <>
@@ -57,19 +50,26 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         }
         actions={
           canEdit && (
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <>
               <Link href="/categories" className="btn btn-secondary">
+                <FolderTree aria-hidden="true" />
                 Administrar categorías
               </Link>
               <Link href="/products/new" className="btn btn-primary">
+                <Plus aria-hidden="true" />
                 Nuevo producto
               </Link>
-            </div>
+            </>
           )
         }
       />
       {flash && <Flash message={flash} />}
-      <StatTiles stats={stats} />
+      <StatTiles
+        total={products.length}
+        categories={categories.map((c) => ({ code: c.code, name: c.name, count: countByCategory.get(c.code) ?? 0 }))}
+        subcategoryCount={categories.reduce((n, c) => n + c.subcategories.length, 0)}
+        recentCount={products.filter((p) => Date.parse(p.updatedDate) >= monthAgo).length}
+      />
       <Suspense>
         <ProductTable
           products={products}

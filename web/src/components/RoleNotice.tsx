@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowLeft, Lock } from 'lucide-react';
 
 interface Props {
   title: string;
@@ -9,16 +10,16 @@ interface Props {
 /** Aviso para cuando un usuario entra por URL a una acción que su rol no permite. */
 export function RoleNotice({ title, message, back }: Props) {
   return (
-    <div className="notice notice-warning" role="alert" style={{ display: 'grid', gap: '0.75rem', maxWidth: '60ch' }}>
-      <div>
-        <h1 style={{ fontSize: 'var(--step-2)', color: 'var(--ink)' }}>{title}</h1>
-        <p style={{ marginTop: '0.375rem' }}>{message}</p>
-      </div>
-      <div>
-        <Link href={back.href} className="btn btn-secondary">
-          {back.label}
-        </Link>
-      </div>
+    <div className="card empty-state" role="alert" style={{ maxWidth: 560, margin: '3rem auto 0', padding: '3.5rem 2rem' }}>
+      <span className="empty-icon" aria-hidden="true">
+        <Lock />
+      </span>
+      <h1 style={{ fontSize: 'var(--step-2)', fontWeight: 600 }}>{title}</h1>
+      <p>{message}</p>
+      <Link href={back.href} className="btn btn-secondary" style={{ marginTop: '1rem' }}>
+        <ArrowLeft aria-hidden="true" />
+        {back.label}
+      </Link>
     </div>
   );
 }

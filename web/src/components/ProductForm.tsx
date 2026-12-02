@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
+import { CircleAlert, ClipboardList, FolderTree, Hash, Save } from 'lucide-react';
 import { saveProductAction, type ProductFormState } from '@/app/actions/products';
 import { formatDate } from '@/lib/timezone';
 import type { Category, FieldErrors, Product } from '@/lib/types';
+import { Barcode } from './Barcode';
 import styles from './ProductForm.module.css';
 
 interface Props {
@@ -82,72 +84,102 @@ export function ProductForm({ categories, product, username, timeZone }: Props) 
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty, pending]);
 
+  const err = (name: keyof typeof values) =>
+    errorFor(name) ? (
+      <span id={`${name}-error`} className="error">
+        <CircleAlert aria-hidden="true" size={13} />
+        {errorFor(name)}
+      </span>
+    ) : null;
+
+  // La <legend> va como primer hijo del fieldset (nombre accesible); el título visible se dibuja en la columna lateral.
+  const section = (icon: React.ReactNode, title: string, description: string) => (
+    <>
+      <legend className="visually-hidden">{title}</legend>
+      <div className={styles.aside}>
+        <span className={styles.icon} aria-hidden="true">
+          {icon}
+        </span>
+        <p className={styles.legend} aria-hidden="true">
+          {title}
+        </p>
+        <p className={styles.description}>{description}</p>
+      </div>
+    </>
+  );
+
   return (
     <form action={formAction} onSubmit={onSubmit} noValidate className={styles.form}>
       {state.message && (
         <div className="notice notice-error" role="alert">
+          <CircleAlert aria-hidden="true" />
           <p>{state.message}</p>
         </div>
       )}
 
       <fieldset className={styles.group}>
-        <legend>Identificación</legend>
-        <div className="field">
-          <label htmlFor="upcCode">Código UPC</label>
-          <input
-            id="upcCode"
-            name="upcCode"
-            className="input tabular"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={12}
-            placeholder="012345678905…"
-            value={values.upcCode}
-            onChange={(e) => {
-              set('upcCode', e.target.value.replace(/\D/g, ''));
-              setLocalErrors((er) => ({ ...er, upcCode: undefined }));
-            }}
-            onBlur={() => blur('upcCode')}
-            aria-invalid={Boolean(errorFor('upcCode'))}
-            aria-describedby="upcCode-hint upcCode-error"
-            required
-          />
-          <span id="upcCode-hint" className="hint">
-            12 dígitos, incluidos los ceros iniciales. Debe ser único en el catálogo.
-          </span>
-          {errorFor('upcCode') && (
-            <span id="upcCode-error" className="error">
-              {errorFor('upcCode')}
+        {section(<Hash />, 'Identificación', 'El código que identifica al producto en el anaquel y su nombre visible.')}
+        <div className={styles.fields}>
+          <div className="field">
+            <label htmlFor="upcCode">Código UPC</label>
+            <input
+              id="upcCode"
+              name="upcCode"
+              className="input mono"
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={12}
+              placeholder="012345678905…"
+              value={values.upcCode}
+              onChange={(e) => {
+                set('upcCode', e.target.value.replace(/\D/g, ''));
+                setLocalErrors((er) => ({ ...er, upcCode: undefined }));
+              }}
+              onBlur={() => blur('upcCode')}
+              aria-invalid={Boolean(errorFor('upcCode'))}
+              aria-describedby="upcCode-hint upcCode-error"
+              required
+            />
+            <span id="upcCode-hint" className="hint">
+              12 dígitos, incluidos los ceros iniciales. Debe ser único en el catálogo.{' '}
+              <span className={styles.counter}>{values.upcCode.length}/12</span>
             </span>
-          )}
-        </div>
+            {err('upcCode')}
+          </div>
 
-        <div className="field">
-          <label htmlFor="upcDescription">Descripción</label>
-          <input
-            id="upcDescription"
-            name="upcDescription"
-            className="input"
-            autoComplete="off"
-            maxLength={200}
-            placeholder="Leche Entera 1L…"
-            value={values.upcDescription}
-            onChange={(e) => set('upcDescription', e.target.value)}
-            aria-invalid={Boolean(errorFor('upcDescription'))}
-            aria-describedby="upcDescription-error"
-          />
-          {errorFor('upcDescription') && (
-            <span id="upcDescription-error" className="error">
-              {errorFor('upcDescription')}
-            </span>
-          )}
+          <div className={styles.preview} data-ready={UPC.test(values.upcCode)} aria-hidden="true">
+            {UPC.test(values.upcCode) ? (
+              <Barcode upc={values.upcCode} height={36} className={styles.barcode} />
+            ) : (
+              <span className={styles.previewEmpty}>La vista previa del código de barras aparece al completar los 12 dígitos</span>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="upcDescription">
+              Descripción <span className={styles.optional}>opcional</span>
+            </label>
+            <input
+              id="upcDescription"
+              name="upcDescription"
+              className="input"
+              autoComplete="off"
+              maxLength={200}
+              placeholder="Leche Entera 1L…"
+              value={values.upcDescription}
+              onChange={(e) => set('upcDescription', e.target.value)}
+              aria-invalid={Boolean(errorFor('upcDescription'))}
+              aria-describedby="upcDescription-error"
+            />
+            {err('upcDescription')}
+          </div>
         </div>
       </fieldset>
 
       <fieldset className={styles.group}>
-        <legend>Clasificación</legend>
-        <div className={styles.row}>
+        {section(<FolderTree />, 'Clasificación', 'Dónde se agrupa el producto para filtrarlo y reportarlo.')}
+        <div className={`${styles.fields} ${styles.row}`}>
           <div className="field">
             <label htmlFor="categoryCode">Categoría</label>
             <select
@@ -172,11 +204,7 @@ export function ProductForm({ categories, product, username, timeZone }: Props) 
                 </option>
               ))}
             </select>
-            {errorFor('categoryCode') && (
-              <span id="categoryCode-error" className="error">
-                {errorFor('categoryCode')}
-              </span>
-            )}
+            {err('categoryCode')}
           </div>
 
           <div className="field">
@@ -203,24 +231,21 @@ export function ProductForm({ categories, product, username, timeZone }: Props) 
             <span id="subCategoryCode-hint" className="hint">
               Solo aparecen las subcategorías de la categoría elegida.
             </span>
-            {errorFor('subCategoryCode') && (
-              <span id="subCategoryCode-error" className="error">
-                {errorFor('subCategoryCode')}
-              </span>
-            )}
+            {err('subCategoryCode')}
           </div>
         </div>
       </fieldset>
 
       <fieldset className={styles.group}>
-        <legend>Registro de cambios</legend>
-        <p className="hint" style={{ margin: 0 }}>
-          Se completan automáticamente al guardar, con tu usuario y la hora del servidor (se guarda en UTC y aquí se muestra en tu hora local).
-        </p>
-        <dl className={styles.audit}>
+        {section(
+          <ClipboardList />,
+          'Registro de cambios',
+          'Se completan automáticamente al guardar, con tu usuario y la hora del servidor (se guarda en UTC y aquí se muestra en tu hora local).',
+        )}
+        <dl className={`${styles.fields} ${styles.audit}`}>
           <div>
             <dt>Fecha de alta</dt>
-            <dd>{product ? formatDate(product.dateAdded, timeZone) : 'Se registra al guardar'}</dd>
+            <dd>{product ? formatDate(product.dateAdded, timeZone) : <span className={styles.pending}>Se registra al guardar</span>}</dd>
           </div>
           <div>
             <dt>Dado de alta por</dt>
@@ -228,7 +253,16 @@ export function ProductForm({ categories, product, username, timeZone }: Props) 
           </div>
           <div>
             <dt>Última modificación</dt>
-            <dd>{product ? `${formatDate(product.updatedDate, timeZone)} (se actualiza al guardar)` : 'Se registra al guardar'}</dd>
+            <dd>
+              {product ? (
+                <>
+                  {formatDate(product.updatedDate, timeZone)}{' '}
+                  <span className={styles.pending}>(se actualiza al guardar)</span>
+                </>
+              ) : (
+                <span className={styles.pending}>Se registra al guardar</span>
+              )}
+            </dd>
           </div>
           <div>
             <dt>Modificado por</dt>
@@ -238,12 +272,14 @@ export function ProductForm({ categories, product, username, timeZone }: Props) 
       </fieldset>
 
       <div className={styles.actions}>
-        <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? 'Guardando…' : product ? 'Guardar cambios' : 'Crear producto'}
-        </button>
+        <p className={styles.status}>{dirty ? 'Tienes cambios sin guardar' : product ? 'Sin cambios' : ''}</p>
         <Link href={product ? `/products/${product.id}` : '/products'} className="btn btn-secondary">
           Cancelar
         </Link>
+        <button type="submit" className="btn btn-primary" disabled={pending}>
+          <Save aria-hidden="true" />
+          {pending ? 'Guardando…' : product ? 'Guardar cambios' : 'Crear producto'}
+        </button>
       </div>
     </form>
   );

@@ -8,6 +8,8 @@ import {
   renameAction,
   type CatalogFormState,
 } from '@/app/actions/categories';
+import { CircleCheck, CornerDownRight, FolderPlus, FolderTree, Pencil, Plus, Trash2, TriangleAlert, Info, X } from 'lucide-react';
+import { toneFor } from '@/lib/tone';
 import type { CatalogNode, CategoryNode } from '@/lib/types';
 import styles from './CategoryManager.module.css';
 
@@ -41,10 +43,16 @@ export function CategoryManager({ tree }: { tree: CategoryNode[] }) {
     <div className={styles.layout}>
       <div aria-live="polite" className={styles.status}>
         {status && (
-          <div className="notice notice-ok">
+          <div className="notice notice-ok" style={{ alignItems: 'center' }}>
+            <CircleCheck aria-hidden="true" style={{ marginTop: 0 }} />
             <p>{status}</p>
-            <button type="button" className="btn btn-quiet" onClick={() => setStatus('')}>
-              Cerrar
+            <button
+              type="button"
+              className="btn btn-quiet btn-icon btn-sm"
+              aria-label="Cerrar aviso"
+              onClick={() => setStatus('')}
+            >
+              <X aria-hidden="true" />
             </button>
           </div>
         )}
@@ -62,11 +70,26 @@ export function CategoryManager({ tree }: { tree: CategoryNode[] }) {
           </p>
         </div>
 
+        {tree.length === 0 && (
+          <div className={`card empty-state ${styles.emptyCard}`}>
+            <span className="empty-icon" aria-hidden="true">
+              <FolderTree />
+            </span>
+            <h3>Todavía no hay categorías</h3>
+            <p>Crea la primera con el formulario de arriba.</p>
+          </div>
+        )}
+
         {tree.map((cat) => (
           <article key={cat.code} className={styles.category} aria-labelledby={`cat-${cat.code}`}>
             <header className={styles.catHead}>
               <div className={styles.catTitle}>
-                <span className={styles.code}>{cat.code}</span>
+                <span className={styles.catIcon} data-tone={toneFor(cat.code)} aria-hidden="true">
+                  <FolderTree />
+                </span>
+                <span className="badge" data-tone={toneFor(cat.code)}>
+                  {cat.code}
+                </span>
                 <h3 id={`cat-${cat.code}`} className={styles.name}>
                   {cat.name ?? <span className={styles.unnamed}>Sin nombre</span>}
                 </h3>
@@ -78,10 +101,11 @@ export function CategoryManager({ tree }: { tree: CategoryNode[] }) {
               <div className={styles.rowActions}>
                 <button
                   type="button"
-                  className="btn btn-quiet"
+                  className="btn btn-quiet btn-sm"
                   aria-expanded={open === `rename:${cat.code}`}
                   onClick={() => setOpen(open === `rename:${cat.code}` ? null : `rename:${cat.code}`)}
                 >
+                  <Pencil aria-hidden="true" />
                   {cat.name ? 'Renombrar' : 'Poner nombre'}
                 </button>
                 <DeleteButton
@@ -106,7 +130,10 @@ export function CategoryManager({ tree }: { tree: CategoryNode[] }) {
                 {cat.subcategories.map((sub) => (
                   <li key={sub.code} className={styles.sub}>
                     <div className={styles.subRow}>
-                      <span className={styles.subCode}>{sub.code}</span>
+                      <span className={styles.subCode}>
+                        <CornerDownRight aria-hidden="true" />
+                        {sub.code}
+                      </span>
                       <span className={styles.subName}>
                         {sub.name ?? <span className={styles.unnamed}>Sin nombre</span>}
                       </span>
@@ -114,16 +141,18 @@ export function CategoryManager({ tree }: { tree: CategoryNode[] }) {
                       <div className={styles.rowActions}>
                         <button
                           type="button"
-                          className="btn btn-quiet"
+                          className="btn btn-quiet btn-icon"
                           aria-expanded={open === `rename:${sub.code}`}
                           aria-label={`${sub.name ? 'Renombrar' : 'Poner nombre a'} ${sub.code}`}
+                          title={sub.name ? 'Renombrar' : 'Poner nombre'}
                           onClick={() => setOpen(open === `rename:${sub.code}` ? null : `rename:${sub.code}`)}
                         >
-                          {sub.name ? 'Renombrar' : 'Poner nombre'}
+                          <Pencil aria-hidden="true" />
                         </button>
                         <DeleteButton
                           kind="subcategory"
                           node={sub}
+                          compact
                           blockedBy={
                             sub.productCount > 0
                               ? `Tiene ${plural(sub.productCount, 'producto', 'productos')}: reasígnalos o elimínalos primero.`
@@ -148,9 +177,10 @@ export function CategoryManager({ tree }: { tree: CategoryNode[] }) {
             ) : (
               <button
                 type="button"
-                className={`btn btn-secondary ${styles.addSub}`}
+                className={`btn btn-quiet btn-sm ${styles.addSub}`}
                 onClick={() => setOpen(`add:${cat.code}`)}
               >
+                <Plus aria-hidden="true" />
                 Agregar subcategoría a {cat.code}
               </button>
             )}
@@ -164,6 +194,7 @@ export function CategoryManager({ tree }: { tree: CategoryNode[] }) {
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
     <span id={id} className="error">
+      <Info aria-hidden="true" size={13} />
       {message}
     </span>
   ) : null;
@@ -181,9 +212,17 @@ function NewCategoryForm({ onDone }: { onDone: Done }) {
 
   return (
     <form ref={formRef} action={action} noValidate className={styles.card} aria-labelledby={`${id}-t`}>
-      <h2 id={`${id}-t`} className={styles.h2}>
-        Nueva categoría
-      </h2>
+      <div className={styles.cardHead}>
+        <span className={styles.headIcon} aria-hidden="true">
+          <FolderPlus />
+        </span>
+        <div>
+          <h2 id={`${id}-t`} className={styles.h2}>
+            Nueva categoría
+          </h2>
+          <p className={styles.cardLead}>Las subcategorías se agregan después, dentro de cada categoría.</p>
+        </div>
+      </div>
       {state.message && !state.fieldErrors && (
         <p className="notice notice-error" role="alert">
           {state.message}
@@ -224,6 +263,7 @@ function NewCategoryForm({ onDone }: { onDone: Done }) {
         </div>
         <div className={styles.submit}>
           <button type="submit" className="btn btn-primary" disabled={pending}>
+            <Plus aria-hidden="true" />
             {pending ? 'Creando…' : 'Crear categoría'}
           </button>
         </div>
@@ -286,6 +326,7 @@ function AddSubcategoryForm({ category, onDone, onCancel }: { category: string; 
         </div>
         <div className={styles.submit}>
           <button type="submit" className="btn btn-primary" disabled={pending}>
+            <Plus aria-hidden="true" />
             {pending ? 'Agregando…' : 'Agregar'}
           </button>
           <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={pending}>
@@ -357,11 +398,13 @@ function DeleteButton({
   node,
   blockedBy,
   onDone,
+  compact = false,
 }: {
   kind: Kind;
   node: CatalogNode;
   blockedBy: string | null;
   onDone: Done;
+  compact?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [pending, startTransition] = useTransition();
@@ -382,20 +425,25 @@ function DeleteButton({
     <>
       <button
         type="button"
-        className={`btn btn-quiet ${styles.danger}`}
+        className={`btn btn-quiet btn-danger-ghost ${compact ? 'btn-icon' : 'btn-sm'}`}
         aria-label={`Eliminar ${label} ${node.code}`}
+        title={compact ? 'Eliminar' : undefined}
         onClick={() => {
           setError(null);
           dialogRef.current?.showModal();
         }}
       >
-        Eliminar
+        <Trash2 aria-hidden="true" />
+        {!compact && 'Eliminar'}
       </button>
-      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={`${id}-t`}>
-        <h2 id={`${id}-t`} className={styles.dialogTitle}>
+      <dialog ref={dialogRef} className="dialog" aria-labelledby={`${id}-t`}>
+        <span className="dialog-icon" data-tone={blockedBy ? 'neutral' : undefined} aria-hidden="true">
+          {blockedBy ? <Info /> : <TriangleAlert />}
+        </span>
+        <h2 id={`${id}-t`} className="dialog-title">
           {blockedBy ? `No se puede eliminar ${node.code}` : `¿Eliminar la ${label} ${node.code}?`}
         </h2>
-        <p className={styles.dialogBody}>
+        <p className="dialog-body">
           {blockedBy ??
             `${node.name ? `«${node.name}» dejará` : 'Dejará'} de aparecer al registrar y filtrar productos. Esta acción no se puede deshacer.`}
         </p>
@@ -404,7 +452,7 @@ function DeleteButton({
             {error}
           </p>
         )}
-        <div className={styles.dialogActions}>
+        <div className="dialog-actions">
           <button
             type="button"
             className="btn btn-secondary"

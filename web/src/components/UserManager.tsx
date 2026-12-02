@@ -8,6 +8,7 @@ import {
   renameUserAction,
   type UserFormState,
 } from '@/app/actions/users';
+import { CircleCheck, Eye, EyeOff, Info, KeyRound, Mail, Trash2, TriangleAlert, UserPlus, Users, X } from 'lucide-react';
 import { formatDate } from '@/lib/timezone';
 import type { ManagedUser } from '@/lib/types';
 import panel from './CategoryManager.module.css';
@@ -28,6 +29,7 @@ function useOnSuccess(state: UserFormState, onDone: (msg: string) => void) {
 function FieldError({ id, message }: { id: string; message?: string }) {
   return message ? (
     <span id={id} className="error">
+      <Info aria-hidden="true" size={13} />
       {message}
     </span>
   ) : null;
@@ -61,12 +63,14 @@ function PasswordField({ id, label, error }: { id: string; label: string; error?
         />
         <button
           type="button"
-          className="btn btn-quiet"
+          className={`btn btn-quiet btn-icon btn-sm ${styles.reveal}`}
           aria-pressed={visible}
           aria-controls={id}
+          aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          title={visible ? 'Ocultar' : 'Mostrar'}
           onClick={() => setVisible((v) => !v)}
         >
-          {visible ? 'Ocultar' : 'Mostrar'}
+          {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         </button>
       </div>
       <span id={`${id}-hint`} className="hint">
@@ -89,10 +93,16 @@ export function UserManager({ users, timeZone }: { users: ManagedUser[]; timeZon
     <div className={panel.layout}>
       <div aria-live="polite" className={panel.status}>
         {status && (
-          <div className="notice notice-ok">
+          <div className="notice notice-ok" style={{ alignItems: 'center' }}>
+            <CircleCheck aria-hidden="true" style={{ marginTop: 0 }} />
             <p>{status}</p>
-            <button type="button" className="btn btn-quiet" onClick={() => setStatus('')}>
-              Cerrar
+            <button
+              type="button"
+              className="btn btn-quiet btn-icon btn-sm"
+              aria-label="Cerrar aviso"
+              onClick={() => setStatus('')}
+            >
+              <X aria-hidden="true" />
             </button>
           </div>
         )}
@@ -111,12 +121,21 @@ export function UserManager({ users, timeZone }: { users: ManagedUser[]; timeZon
         </div>
 
         {users.length === 0 ? (
-          <p className={panel.empty}>Todavía no hay usuarios manager. Crea el primero arriba.</p>
+          <div className={`card empty-state ${panel.emptyCard}`}>
+            <span className="empty-icon" aria-hidden="true">
+              <Users />
+            </span>
+            <h3>Todavía no hay usuarios manager</h3>
+            <p>Crea el primero con el formulario de arriba.</p>
+          </div>
         ) : (
           <ul className={styles.list}>
             {users.map((u) => (
               <li key={u.id} className={styles.user}>
                 <div className={styles.row}>
+                  <span className={styles.avatar} aria-hidden="true">
+                    {u.username.charAt(0).toUpperCase()}
+                  </span>
                   <div className={styles.who}>
                     <span className={styles.email}>{u.username}</span>
                     <span className={panel.meta}>
@@ -124,24 +143,28 @@ export function UserManager({ users, timeZone }: { users: ManagedUser[]; timeZon
                       {u.passwordChangedAt && ` · contraseña cambiada el ${formatDate(u.passwordChangedAt, timeZone)}`}
                     </span>
                   </div>
-                  <span className={styles.role}>Manager</span>
+                  <span className="badge" data-tone="sky">
+                    Manager
+                  </span>
                   <div className={panel.rowActions}>
                     <button
                       type="button"
-                      className="btn btn-quiet"
+                      className="btn btn-quiet btn-sm"
                       aria-expanded={open === `mail:${u.id}`}
                       aria-label={`Cambiar el correo de ${u.username}`}
                       onClick={() => setOpen(open === `mail:${u.id}` ? null : `mail:${u.id}`)}
                     >
+                      <Mail aria-hidden="true" />
                       Cambiar correo
                     </button>
                     <button
                       type="button"
-                      className="btn btn-quiet"
+                      className="btn btn-quiet btn-sm"
                       aria-expanded={open === `pass:${u.id}`}
                       aria-label={`Cambiar la contraseña de ${u.username}`}
                       onClick={() => setOpen(open === `pass:${u.id}` ? null : `pass:${u.id}`)}
                     >
+                      <KeyRound aria-hidden="true" />
                       Cambiar contraseña
                     </button>
                     <DeleteUserButton user={u} onDone={done} />
@@ -170,11 +193,16 @@ function NewUserForm({ onDone }: { onDone: Done }) {
 
   return (
     <form ref={formRef} action={action} noValidate className={panel.card} aria-labelledby={`${id}-t`}>
-      <div>
-        <h2 id={`${id}-t`} className={panel.h2}>
-          Nuevo usuario manager
-        </h2>
-        <p className={styles.lead}>Podrá iniciar sesión y consultar el catálogo, pero no crear, editar ni eliminar.</p>
+      <div className={panel.cardHead}>
+        <span className={panel.headIcon} aria-hidden="true">
+          <UserPlus />
+        </span>
+        <div>
+          <h2 id={`${id}-t`} className={panel.h2}>
+            Nuevo usuario manager
+          </h2>
+          <p className={panel.cardLead}>Podrá iniciar sesión y consultar el catálogo, pero no crear, editar ni eliminar.</p>
+        </div>
       </div>
       <FormError state={state} />
       <div className={styles.formRow}>
@@ -197,6 +225,7 @@ function NewUserForm({ onDone }: { onDone: Done }) {
         <PasswordField id={`${id}-pass`} label="Contraseña inicial" error={err?.password} />
         <div className={panel.submit}>
           <button type="submit" className="btn btn-primary" disabled={pending}>
+            <UserPlus aria-hidden="true" />
             {pending ? 'Creando…' : 'Crear usuario'}
           </button>
         </div>
@@ -262,7 +291,10 @@ function PasswordForm({ user, onDone, onCancel }: { user: ManagedUser; onDone: D
       aria-label={`Cambiar la contraseña de ${user.username}`}
     >
       <FormError state={state} />
-      <p className={styles.note}>Al guardar se cierran las sesiones que {user.username} tenga abiertas.</p>
+      <p className={styles.note}>
+        <Info aria-hidden="true" />
+        Al guardar se cierran las sesiones que {user.username} tenga abiertas.
+      </p>
       <div className={panel.formRow}>
         <PasswordField id={`${id}-pass`} label="Nueva contraseña" error={state.ok ? undefined : state.fieldErrors?.password} />
         <div className={panel.submit}>
@@ -297,20 +329,24 @@ function DeleteUserButton({ user, onDone }: { user: ManagedUser; onDone: Done })
     <>
       <button
         type="button"
-        className={`btn btn-quiet ${panel.danger}`}
+        className="btn btn-quiet btn-icon btn-danger-ghost"
         aria-label={`Eliminar a ${user.username}`}
+        title="Eliminar"
         onClick={() => {
           setError(null);
           dialogRef.current?.showModal();
         }}
       >
-        Eliminar
+        <Trash2 aria-hidden="true" />
       </button>
-      <dialog ref={dialogRef} className={panel.dialog} aria-labelledby={`${id}-t`}>
-        <h2 id={`${id}-t`} className={panel.dialogTitle}>
+      <dialog ref={dialogRef} className="dialog" aria-labelledby={`${id}-t`}>
+        <span className="dialog-icon" aria-hidden="true">
+          <TriangleAlert />
+        </span>
+        <h2 id={`${id}-t`} className="dialog-title">
           ¿Eliminar a {user.username}?
         </h2>
-        <p className={panel.dialogBody}>
+        <p className="dialog-body">
           No podrá volver a iniciar sesión y sus sesiones abiertas se cierran de inmediato. Los productos que haya
           registrado no cambian. Esta acción no se puede deshacer.
         </p>
@@ -319,7 +355,7 @@ function DeleteUserButton({ user, onDone }: { user: ManagedUser; onDone: Done })
             {error}
           </p>
         )}
-        <div className={panel.dialogActions}>
+        <div className="dialog-actions">
           <button
             type="button"
             className="btn btn-secondary"
