@@ -75,12 +75,14 @@ DELETE /products/:id                              [solo admin]
     404  el producto no existe
 
 
-CATÁLOGO (solo lectura)
------------------------
+CATÁLOGO
+--------
 
 GET /categories                                   [admin, manager]
-  Lista las categorías, cada una con los códigos de sus subcategorías.
-  Ej: [{ "code": "LAC", "subcategories": ["LAC-LEC", "LAC-QUE", "LAC-YOG"] }]
+  Lista las categorías, cada una con su nombre y los códigos de sus
+  subcategorías.
+  Ej: [{ "code": "LAC", "name": "Lácteos",
+         "subcategories": ["LAC-LEC", "LAC-QUE", "LAC-YOG"] }]
   El Front la usa para llenar las listas del formulario.
 
 GET /categories/:categoryCode/subcategories       [admin, manager]
@@ -91,6 +93,38 @@ GET /categories/:categoryCode/subcategories       [admin, manager]
 GET /subcategories/:subcategoryCode               [admin, manager]
   Devuelve una subcategoría, su categoría y todos sus productos.
   Error: 404 si la subcategoría no existe.
+
+GET /categories/tree                              [solo admin]
+  Árbol para la pantalla de administración: cada categoría con su
+  nombre, sus subcategorías y cuántos productos tiene cada una.
+
+POST /categories                                  [solo admin]
+  Crea una categoría principal. Body: { "code": "HOG", "name": "Hogar" }
+  El código se pasa a mayúsculas y solo admite letras y números.
+  Errores: 400 datos inválidos, 409 el código ya existe.
+
+PUT /categories/:categoryCode                     [solo admin]
+  Cambia el nombre de la categoría. Body: { "name": "Hogar y limpieza" }
+  El código no se edita (es la llave de los productos).
+  Errores: 400, 404.
+
+DELETE /categories/:categoryCode                  [solo admin]
+  Elimina una categoría vacía. Responde 204.
+  Error: 409 si todavía tiene subcategorías.
+
+POST /categories/:categoryCode/subcategories      [solo admin]
+  Crea una subcategoría anidada en esa categoría.
+  Body: { "code": "HOG-LIM", "name": "Limpieza" }
+  El código debe empezar por el de la categoría seguido de un guion.
+  Errores: 400 código inválido o de otra categoría, 404 la categoría no
+  existe, 409 el código ya existe.
+
+PUT /subcategories/:subcategoryCode               [solo admin]
+  Cambia el nombre de la subcategoría. Body: { "name": "Limpieza" }
+
+DELETE /subcategories/:subcategoryCode            [solo admin]
+  Elimina una subcategoría sin productos. Responde 204.
+  Error: 409 si todavía tiene productos.
 
 
 MONITOREO

@@ -39,6 +39,17 @@
 - **Advertencias que no bloquean:** descripción vacía (Id 111) y modificación anterior al alta (Id 117).
 - **Idempotencia:** `ON CONFLICT DO NOTHING` por UPC y por código; `import_rows` es único por (sha256 del archivo, línea). Un candado consultivo de Postgres evita dos cargas simultáneas.
 
+## Administración de categorías (ampliación)
+
+| Decisión | Por qué |
+|---|---|
+| Las categorías nuevas van a las mismas tablas `categories` y `subcategories` del CSV | Lo pidió el criterio de aceptación: así el formulario y los filtros de productos las ven sin cambios |
+| Se agregó una columna `name` (opcional) con una migración nueva, sin tocar la inicial | Un CRUD necesita algo editable además del código. Es opcional porque el CSV solo trae códigos |
+| El código no se puede editar | Es la llave de los productos y de la carga idempotente del CSV. Renombrarlo en cascada rompería el `CHECK` del prefijo y las recargas |
+| El código de la subcategoría es `CATEGORIA-SUFIJO` y la pantalla fija el prefijo | Es la convención del CSV y la base ya la exige; así no se puede anidar mal |
+| Solo se borra lo que está vacío (409 con el motivo) | Borrar en cascada eliminaría productos sin aviso. La base también lo impide con `ON DELETE RESTRICT` |
+| Permisos en la API (`@Roles(admin)`) y no solo en el Front | El botón oculto no protege nada; un manager recibe 403 aunque llame a la API directo |
+
 ## Lo que acepté de la IA sin cambios
 - Modelo de 3 tablas donde el producto solo referencia la SubCategoría (la Categoría se deriva), más un `CHECK` del prefijo del código.
 - Server Actions de Next como BFF, en lugar de llamar a la API desde el navegador.

@@ -118,8 +118,15 @@ Respuesta del login:
 | PUT | `/products/:id` | Sí | admin | 200, 400, 401, 403, 404, 409 |
 | DELETE | `/products/:id` | Sí | admin | 204, 401, 403, 404 |
 | GET | `/categories` | Sí | admin, manager | 200, 401 |
+| GET | `/categories/tree` | Sí | admin | 200, 401, 403 (árbol con nombres y número de productos) |
+| POST | `/categories` | Sí | admin | 201, 400, 401, 403, 409 |
+| PUT | `/categories/:categoryCode` | Sí | admin | 200, 400, 401, 403, 404 (solo cambia el nombre) |
+| DELETE | `/categories/:categoryCode` | Sí | admin | 204, 401, 403, 404, 409 (si tiene subcategorías) |
 | GET | `/categories/:categoryCode/subcategories` | Sí | admin, manager | 200, 401, 404 |
+| POST | `/categories/:categoryCode/subcategories` | Sí | admin | 201, 400, 401, 403, 404, 409 |
 | GET | `/subcategories/:subcategoryCode` | Sí | admin, manager | 200, 401, 404 (su categoría y sus productos) |
+| PUT | `/subcategories/:subcategoryCode` | Sí | admin | 200, 400, 401, 403, 404 (solo cambia el nombre) |
+| DELETE | `/subcategories/:subcategoryCode` | Sí | admin | 204, 401, 403, 404, 409 (si tiene productos) |
 | GET | `/health` | No | — | 200, 503 |
 
 Formato de error:
@@ -173,8 +180,8 @@ npm test
 ## Modelo de datos
 
 ```
-categories (code PK)
-   └─< subcategories (code PK, category_code FK, CHECK code LIKE category_code || '-%')
+categories (code PK, name)
+   └─< subcategories (code PK, name, category_code FK, CHECK code LIKE category_code || '-%')
           └─< products (id PK, upc_code char(12) UNIQUE CHECK 12 dígitos, subcategory_code FK,
                          upc_description, date_added, updated_date, added_by, modified_by, source_id)
 users (id, username UNIQUE, password_hash bcrypt, role enum admin|manager)
@@ -183,6 +190,15 @@ import_rows (cada fila del CSV tal como vino + estado + errores/advertencias)
 ```
 
 El producto guarda solo su SubCategoría; la Categoría se obtiene a través de ella. Así es imposible, por diseño, que un producto quede con una Categoría y una SubCategoría que no se correspondan.
+
+### Administración de categorías
+
+El administrador entra desde el botón **Administrar categorías** del listado (ruta `/categories`). Ahí crea categorías principales, anida subcategorías dentro de cada una, les pone o cambia el nombre y elimina las que estén vacías. Las nuevas se guardan en las mismas tablas `categories` y `subcategories` que llenó el CSV, así que aparecen de inmediato en el formulario y en los filtros de productos. Un manager que entre por URL ve un aviso de que su rol no lo permite, y la API responde 403.
+
+- El **código no se edita**, solo el nombre: es la llave que usan los productos y la carga del CSV. Corregir un código es eliminar la subcategoría vacía y crearla de nuevo.
+- El código de una subcategoría es el de su categoría más un sufijo (`HOG-LIM`). La pantalla fija el prefijo y la API y la base lo validan.
+- Solo se elimina lo que está vacío: una categoría sin subcategorías y una subcategoría sin productos (409 en otro caso, y `ON DELETE RESTRICT` en la base).
+- La columna `name` llega con una migración nueva (`1764700000000-CatalogNames`) que aplica el worker al levantar el stack. Las categorías del CSV quedan "Sin nombre" hasta que el administrador les ponga uno.
 
 ## Supuestos y decisiones
 
