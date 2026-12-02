@@ -13,7 +13,7 @@ export function PageHeader({ title, lead, back, actions }: Props) {
     <>
       {back && (
         <Link href={back.href} className={styles.back}>
-          {back.label}
+          <span aria-hidden="true">←</span> {back.label}
         </Link>
       )}
       <div className={styles.header}>

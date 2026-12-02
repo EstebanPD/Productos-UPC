@@ -9,6 +9,14 @@
 export const TZ_COOKIE = 'upc_tz';
 export const DEFAULT_TZ = 'UTC';
 
+/** Guarda la zona del navegador en la cookie (solo en el cliente). */
+export function rememberBrowserTimeZone(): string | null {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!isTimeZone(tz)) return null;
+  document.cookie = `${TZ_COOKIE}=${encodeURIComponent(tz)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+  return tz;
+}
+
 export function isTimeZone(value: unknown): value is string {
   if (typeof value !== 'string' || value.length === 0 || value.length > 64) return false;
   try {

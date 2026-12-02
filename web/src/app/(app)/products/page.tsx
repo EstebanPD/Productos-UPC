@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { Flash } from '@/components/Flash';
 import { PageHeader } from '@/components/PageHeader';
 import { ProductTable } from '@/components/ProductTable';
+import { StatTiles } from '@/components/StatTiles';
 import { getCategories, getProducts, getSessionUser } from '@/lib/api';
 import { DEFAULT_SORT, SORT_COOKIE, isSortKey } from '@/lib/sort';
 import { getTimeZone } from '@/lib/timezone-server';
@@ -33,6 +34,17 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         ? 'Producto eliminado del catálogo.'
         : null;
   const highlightId = Number(params.creado ?? params.actualizado) || undefined;
+  const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const stats = [
+    { label: 'Productos', value: products.length },
+    { label: 'Categorías', value: categories.length },
+    { label: 'SubCategorías', value: categories.reduce((n, c) => n + c.subcategories.length, 0) },
+    {
+      label: 'Modificados',
+      value: products.filter((p) => Date.parse(p.updatedDate) >= monthAgo).length,
+      hint: 'en los últimos 30 días',
+    },
+  ];
 
   return (
     <>
@@ -57,6 +69,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         }
       />
       {flash && <Flash message={flash} />}
+      <StatTiles stats={stats} />
       <Suspense>
         <ProductTable
           products={products}

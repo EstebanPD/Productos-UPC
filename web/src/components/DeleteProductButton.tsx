@@ -27,6 +27,7 @@ export function DeleteProductButton({ id, name, variant = 'button' }: Props) {
       <button
         type="button"
         className={variant === 'link' ? styles.link : 'btn btn-secondary'}
+        aria-label={variant === 'link' ? `Eliminar ${name}` : undefined}
         onClick={() => {
           setError(null);
           dialogRef.current?.showModal();

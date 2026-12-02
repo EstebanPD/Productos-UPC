@@ -25,7 +25,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   return (
     <>
       <Link href="/products" className={styles.back}>
-        Volver al listado
+        <span aria-hidden="true">←</span> Volver al listado
       </Link>
 
       <article className={styles.label}>
@@ -37,6 +37,14 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           <p className={`tabular ${styles.code}`} translate="no">
             UPC {product.upcCode}
           </p>
+          {canEdit && (
+            <div className={styles.actions}>
+              <Link href={`/products/${product.id}/edit`} className="btn btn-primary">
+                Editar producto
+              </Link>
+              <DeleteProductButton id={product.id} name={product.upcDescription ?? product.upcCode} />
+            </div>
+          )}
         </div>
         <Barcode upc={product.upcCode} height={48} className={styles.barcode} />
       </article>
@@ -93,14 +101,6 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
         </dl>
       </section>
 
-      {canEdit && (
-        <div className={styles.actions}>
-          <Link href={`/products/${product.id}/edit`} className="btn btn-primary">
-            Editar producto
-          </Link>
-          <DeleteProductButton id={product.id} name={product.upcDescription ?? product.upcCode} />
-        </div>
-      )}
     </>
   );
 }

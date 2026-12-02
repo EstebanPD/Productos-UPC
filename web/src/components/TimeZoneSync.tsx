@@ -2,21 +2,19 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { TZ_COOKIE, isTimeZone } from '@/lib/timezone';
-
-const ONE_YEAR = 60 * 60 * 24 * 365;
+import { rememberBrowserTimeZone } from '@/lib/timezone';
 
 /**
- * Guarda la zona horaria del navegador en una cookie. Si el servidor renderizó con
- * otra (primera visita o cambio de zona), refresca para mostrar las fechas en hora local.
+ * Respaldo del login (que ya guarda la zona): si el servidor renderizó con otra
+ * zona, por ejemplo porque el usuario viajó o borró la cookie, la guarda y
+ * refresca para mostrar las fechas en hora local.
  */
 export function TimeZoneSync({ serverTimeZone }: { serverTimeZone: string }) {
   const router = useRouter();
   useEffect(() => {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (!isTimeZone(tz) || tz === serverTimeZone) return;
-    document.cookie = `${TZ_COOKIE}=${encodeURIComponent(tz)}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
-    router.refresh();
+    const browser = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (browser === serverTimeZone) return;
+    if (rememberBrowserTimeZone()) router.refresh();
   }, [serverTimeZone, router]);
   return null;
 }

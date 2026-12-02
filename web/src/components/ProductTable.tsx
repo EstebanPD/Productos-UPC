@@ -21,6 +21,7 @@ interface Props {
 }
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
+const PAGE_SIZE = 25;
 
 export function ProductTable({ products, categories, canEdit, highlightId, initialSort, timeZone }: Props) {
   const params = useSearchParams();
@@ -31,11 +32,16 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
   const [from, setFrom] = useState(isDay(params.get('desde')) ? params.get('desde')! : '');
   const [to, setTo] = useState(isDay(params.get('hasta')) ? params.get('hasta')! : '');
   const [sort, setSort] = useState<SortKey>(initialSort);
+  const [page, setPage] = useState(1);
+  // En celular los filtros empiezan plegados para que la lista se vea sin desplazarse.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const categoryName = useMemo(() => new Map(categories.map((c) => [c.code, c.name])), [categories]);
 
   // Solo las subcategorías de la categoría elegida.
   const subcategories = categories.find((c) => c.code === category)?.subcategories ?? [];
   const dateError = rangeError(from, to);
-  const hasFilters = Boolean(query.trim() || category || subcategory || from || to);
+  const activeFilters = [query.trim(), category, subcategory, from || to].filter(Boolean).length;
+  const hasFilters = activeFilters > 0;
 
   // Los filtros viven en la URL para poder compartir o recargar la vista.
   useEffect(() => {
@@ -67,6 +73,20 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
     );
     return sortProducts(filtered, sort);
   }, [products, query, category, subcategory, from, to, dateError, sort, timeZone]);
+
+  // Cualquier cambio de filtros u orden vuelve a la primera página.
+  useEffect(() => setPage(1), [query, category, subcategory, from, to, sort]);
+  // Al volver de crear o editar, abrir la página donde quedó el producto resaltado.
+  useEffect(() => {
+    const index = highlightId ? rows.findIndex((p) => p.id === highlightId) : -1;
+    if (index >= 0) setPage(Math.floor(index / PAGE_SIZE) + 1);
+    // Solo al montar: después manda la navegación del usuario.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const firstIndex = (current - 1) * PAGE_SIZE;
+  const visible = rows.slice(firstIndex, firstIndex + PAGE_SIZE);
 
   const clearFilters = () => {
     setQuery('');
@@ -101,7 +121,19 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
       <h2 id="listado" className="visually-hidden">
         Listado de productos
       </h2>
-      <div className={styles.filters}>
+      <div className={styles.toolbar}>
+        <button
+          type="button"
+          className={`btn btn-secondary ${styles.filtersToggle}`}
+          aria-expanded={filtersOpen}
+          aria-controls="panel-filtros"
+          onClick={() => setFiltersOpen((o) => !o)}
+        >
+          {filtersOpen ? 'Ocultar filtros' : 'Filtrar y ordenar'}
+          {activeFilters > 0 && <span className={styles.badge}>{activeFilters}</span>}
+        </button>
+      </div>
+      <div id="panel-filtros" className={styles.filters} data-open={filtersOpen}>
         <div className={`field ${styles.search}`}>
           <label htmlFor="buscar">Buscar</label>
           <input
@@ -249,35 +281,52 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
             </tr>
           </thead>
           <tbody>
-            {rows.map((p) => (
+            {visible.map((p) => (
               <tr key={p.id} className={p.id === highlightId ? styles.highlight : undefined}>
                 <td className={styles.name}>
-                  <Link href={`/products/${p.id}`}>
+                  <Link href={`/products/${p.id}`} title="Ver el detalle">
                     {p.upcDescription ?? <em className={styles.noName}>Sin descripción</em>}
                   </Link>
                 </td>
-                <td>
+                <td data-label="UPC">
                   <span className={`tabular ${styles.upc}`} translate="no">
                     {p.upcCode}
                   </span>
                 </td>
-                <td translate="no">{p.categoryCode}</td>
-                <td translate="no">{p.subCategoryCode}</td>
-                <td className={styles.date}>
+                <td data-label="Categoría" translate="no">
+                  <span className={styles.chip} title={categoryName.get(p.categoryCode) ?? undefined}>
+                    {p.categoryCode}
+                  </span>
+                </td>
+                <td data-label="SubCategoría" translate="no" className={styles.sub}>
+                  {p.subCategoryCode}
+                </td>
+                <td className={styles.date} data-label="Alta">
                   <time dateTime={p.dateAdded} title={formatUtc(p.dateAdded)}>
                     {formatDate(p.dateAdded, timeZone)}
                   </time>
                 </td>
-                <td className={styles.date}>
+                <td className={styles.date} data-label="Modificación">
                   <time dateTime={p.updatedDate} title={formatUtc(p.updatedDate)}>
                     {formatDate(p.updatedDate, timeZone)}
                   </time>
                 </td>
                 <td className={styles.actions}>
-                  <Link href={`/products/${p.id}`}>Ver</Link>
-                  {canEdit && <Link href={`/products/${p.id}/edit`}>Editar</Link>}
-                  {canEdit && (
-                    <DeleteProductButton id={p.id} name={p.upcDescription ?? p.upcCode} variant="link" />
+                  {canEdit ? (
+                    <>
+                      <Link
+                        href={`/products/${p.id}/edit`}
+                        className={styles.action}
+                        aria-label={`Editar ${p.upcDescription ?? p.upcCode}`}
+                      >
+                        Editar
+                      </Link>
+                      <DeleteProductButton id={p.id} name={p.upcDescription ?? p.upcCode} variant="link" />
+                    </>
+                  ) : (
+                    <Link href={`/products/${p.id}`} className={styles.action}>
+                      Ver detalle
+                    </Link>
                   )}
                 </td>
               </tr>
@@ -291,6 +340,44 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
           </p>
         )}
       </div>
+
+      {rows.length > PAGE_SIZE && (
+        <nav className={styles.pager} aria-label="Páginas del listado">
+          <p className={styles.count}>
+            Mostrando {firstIndex + 1}–{Math.min(firstIndex + PAGE_SIZE, rows.length)} de {rows.length}
+          </p>
+          <div className={styles.pages}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setPage(current - 1)}
+              disabled={current === 1}
+            >
+              Anterior
+            </button>
+            {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`btn ${n === current ? 'btn-primary' : 'btn-secondary'} ${styles.pageNumber}`}
+                aria-current={n === current ? 'page' : undefined}
+                aria-label={`Página ${n}`}
+                onClick={() => setPage(n)}
+              >
+                {n}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setPage(current + 1)}
+              disabled={current === pages}
+            >
+              Siguiente
+            </button>
+          </div>
+        </nav>
+      )}
     </section>
   );
 }

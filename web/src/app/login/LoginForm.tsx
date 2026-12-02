@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { rememberBrowserTimeZone } from '@/lib/timezone';
 import { loginAction, type LoginState } from '@/app/actions/auth';
 import styles from './login.module.css';
 
@@ -9,7 +10,7 @@ export function LoginForm({ notice }: { notice?: string }) {
   const error = state.error;
 
   return (
-    <form action={action} className={styles.form}>
+    <form action={action} onSubmit={() => rememberBrowserTimeZone()} className={styles.form}>
       {notice && !error && (
         <div className="notice notice-ok" role="status">
           <p>{notice}</p>
