@@ -45,3 +45,12 @@ export interface ApiErrorBody {
   errorId?: string;
   errors?: { field: string; messages: string[] }[];
 }
+
+/** Usuario manager administrado desde /users (GET /users). Nunca incluye el hash. */
+export interface ManagedUser {
+  id: number;
+  username: string;
+  role: Role;
+  createdAt: string;
+  passwordChangedAt: string | null;
+}

@@ -69,6 +69,59 @@
 .logout:hover {
   border-color: #fff;
 }
+/* Navegación de secciones: enlaces de texto con subrayado amarillo en la activa,
+   a la izquierda. "Cerrar sesión" queda a la derecha como botón con borde. */
+.left {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-width: 0;
+}
+.nav ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 0.75rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -4px;
+}
+.navLink:hover {
+  color: #fff;
+}
+.navLink[aria-current='page'] {
+  color: #fff;
+  border-bottom-color: var(--shelf);
+}
+@media (max-width: 760px) {
+  .inner {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-top: 0.5rem;
+  }
+  .left {
+    display: contents;
+  }
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0 -0.75rem;
+    overflow-x: auto;
+  }
+  .navLink {
+    min-height: 44px;
+  }
+}
 @media (max-width: 560px) {
   .who {
     display: none;

@@ -1,0 +1,77 @@
+.lead {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+.formRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+}
+.password {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.user {
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.user:last-child {
+  border-bottom: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 52px;
+}
+.who {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.email {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.role {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+@media (max-width: 720px) {
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+  .user {
+    padding: 0.75rem 1rem;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .row > :last-child {
+    grid-column: 1 / -1;
+    margin-left: -0.5rem;
+    flex-wrap: wrap;
+  }
+}
