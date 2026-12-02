@@ -50,6 +50,17 @@
 | Solo se borra lo que está vacío (409 con el motivo) | Borrar en cascada eliminaría productos sin aviso. La base también lo impide con `ON DELETE RESTRICT` |
 | Permisos en la API (`@Roles(admin)`) y no solo en el Front | El botón oculto no protege nada; un manager recibe 403 aunque llame a la API directo |
 
+## Administración de usuarios (ampliación)
+
+| Decisión | Por qué |
+|---|---|
+| El módulo solo crea, edita y borra usuarios **manager**; el rol no se recibe en la petición | Es lo que pide el criterio. Si el rol viniera del cliente, un error o un ataque podría crear otro admin (asignación masiva, A01/A08) |
+| Los admin no se listan ni se tocan (404) | Un admin no puede borrarse a sí mismo ni a otro y dejar el sistema sin administración |
+| Contraseña de 10 a 72 caracteres, sin reglas de composición, sin contener el usuario | OWASP ASVS 2.1: largo antes que complejidad. 72 es el límite real de bcrypt |
+| Cambiar la contraseña va en su propio endpoint (`PUT /users/:id/password`) | Así `PUT /users/:id` sigue siendo un reemplazo completo de lo que edita (el correo), coherente con la decisión de no usar PATCH |
+| La API valida en cada petición que el usuario exista y que el token sea posterior a `password_changed_at` | Con JWT puro, un manager eliminado seguiría entrando hasta 8 h. Cuesta una consulta por petición y corta la sesión al instante (A07) |
+| El rol y el usuario de la sesión salen de la base y no del token | Si se cambia el correo, la auditoría de productos (`modifiedBy`) usa el valor vigente |
+
 ## Fechas en hora local (corrección)
 
 Al principio la tabla y el filtro de fechas trabajaban en UTC. Un producto editado a las 7:41 p. m. del 1 de diciembre en Bogotá quedaba como "2 dic, 0:41 UTC" y no aparecía al filtrar el 1 de diciembre. Lo detecté comparando con la base, cuyo cliente muestra la hora local. Elegí mostrar y filtrar en la zona del navegador, con la zona siempre visible. La API y la base no cambian: siguen en UTC ISO 8601.

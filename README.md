@@ -127,6 +127,11 @@ Respuesta del login:
 | GET | `/subcategories/:subcategoryCode` | Sí | admin, manager | 200, 401, 404 (su categoría y sus productos) |
 | PUT | `/subcategories/:subcategoryCode` | Sí | admin | 200, 400, 401, 403, 404 (solo cambia el nombre) |
 | DELETE | `/subcategories/:subcategoryCode` | Sí | admin | 204, 401, 403, 404, 409 (si tiene productos) |
+| GET | `/users` | Sí | admin | 200, 401, 403 (solo usuarios manager, sin el hash) |
+| POST | `/users` | Sí | admin | 201, 400, 401, 403, 409 (siempre crea con rol manager) |
+| PUT | `/users/:id` | Sí | admin | 200, 400, 401, 403, 404, 409 (cambia el correo) |
+| PUT | `/users/:id/password` | Sí | admin | 204, 400, 401, 403, 404 (cierra sus sesiones) |
+| DELETE | `/users/:id` | Sí | admin | 204, 400, 401, 403, 404 |
 | GET | `/health` | No | — | 200, 503 |
 
 Formato de error:
@@ -194,6 +199,16 @@ El producto guarda solo su SubCategoría; la Categoría se obtiene a través de 
 ### Fechas y zona horaria
 
 La API y la base trabajan solo en UTC ISO 8601 (`2026-12-02T00:41:00Z`), como pide el enunciado. El Front las muestra en la hora local de quien usa la app, con la zona visible (`1 dic 2026, 19:41 GMT-5`), y el valor UTC queda en el atributo `dateTime` y en el tooltip. El filtro "Modificado entre" usa días de esa misma zona: un producto editado a las 7:41 p. m. del 1 de diciembre en Bogotá aparece al filtrar el 1 de diciembre, aunque en UTC ya sea el 2. La zona sale del navegador y se guarda en la cookie `upc_tz` para que el servidor de Next renderice directamente en ella (sin cookie usa UTC).
+
+### Administración de usuarios
+
+El administrador entra desde **Usuarios** en el menú superior (a la izquierda, separado del botón "Cerrar sesión", que queda a la derecha). Ahí crea usuarios con rol manager, les cambia el correo o la contraseña y los elimina. Un manager no ve ese menú; si entra a `/users` por URL ve un aviso, y la API le responde 403.
+
+- **Solo managers.** El rol no se recibe en la petición: todo usuario creado aquí es manager. Los administradores no aparecen ni se pueden editar o borrar desde este módulo (responden 404), así nadie se queda sin acceso de administrador por error.
+- **Contraseñas** con bcrypt, entre 10 y 72 caracteres (OWASP ASVS 2.1), sin reglas de composición forzadas y sin contener el propio usuario. El hash nunca sale de la API.
+- **Las sesiones se cortan al instante.** La API ya no confía solo en la firma del token: en cada petición comprueba que el usuario siga existiendo y que el token sea posterior al último cambio de contraseña (`password_changed_at`, migración `1764800000000`). Eliminar un manager o cambiarle la clave lo saca de la aplicación en su siguiente clic.
+- Si se elimina `manager@prueba.local`, el worker lo vuelve a crear en la siguiente carga (es el usuario semilla del enunciado).
+- Si la API arranca con migraciones pendientes, lo avisa en el log con el comando para aplicarlas.
 
 ### Administración de categorías
 

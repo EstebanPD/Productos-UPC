@@ -127,6 +127,33 @@ DELETE /subcategories/:subcategoryCode            [solo admin]
   Error: 409 si todavía tiene productos.
 
 
+USUARIOS (solo admin, solo usuarios con rol manager)
+----------------------------------------------------
+
+GET /users                                        [solo admin]
+  Lista los usuarios manager: id, username, role, createdAt y
+  passwordChangedAt. Nunca devuelve la contraseña ni su hash.
+
+POST /users                                       [solo admin]
+  Crea un usuario manager.
+  Body: { "username": "ana@empresa.com", "password": "una frase larga" }
+  El rol no se envía: siempre es manager. La contraseña va de 10 a 72
+  caracteres y no puede contener el usuario.
+  Errores: 400 datos inválidos (o si se envía "role"), 409 ya existe.
+
+PUT /users/:id                                    [solo admin]
+  Cambia el correo con el que inicia sesión. Body: { "username": "..." }
+  Errores: 400, 404 (también si el Id es de un admin), 409.
+
+PUT /users/:id/password                           [solo admin]
+  Cambia la contraseña. Body: { "password": "..." }. Responde 204.
+  Los tokens que el usuario ya tenía dejan de valer.
+
+DELETE /users/:id                                 [solo admin]
+  Elimina el usuario manager. Responde 204. Sus sesiones se cortan.
+  Error: 404 si no existe o si es un admin.
+
+
 MONITOREO
 ---------
 
