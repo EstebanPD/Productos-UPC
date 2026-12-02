@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import { saveProductAction, type ProductFormState } from '@/app/actions/products';
-import { formatUtc } from '@/lib/format';
+import { formatDate } from '@/lib/timezone';
 import type { Category, FieldErrors, Product } from '@/lib/types';
 import styles from './ProductForm.module.css';
 
@@ -11,6 +11,7 @@ interface Props {
   categories: Category[];
   product?: Product;
   username: string;
+  timeZone: string;
 }
 
 const UPC = /^\d{12}$/;
@@ -25,7 +26,7 @@ function validateField(name: string, value: string): string | undefined {
   return undefined;
 }
 
-export function ProductForm({ categories, product, username }: Props) {
+export function ProductForm({ categories, product, username, timeZone }: Props) {
   const action = saveProductAction.bind(null, product?.id ?? null);
   const [state, formAction, pending] = useActionState<ProductFormState, FormData>(action, {});
 
@@ -214,12 +215,12 @@ export function ProductForm({ categories, product, username }: Props) {
       <fieldset className={styles.group}>
         <legend>Registro de cambios</legend>
         <p className="hint" style={{ margin: 0 }}>
-          Se completan automáticamente con tu usuario y la hora UTC del servidor al guardar.
+          Se completan automáticamente al guardar, con tu usuario y la hora del servidor (se guarda en UTC y aquí se muestra en tu hora local).
         </p>
         <dl className={styles.audit}>
           <div>
             <dt>Fecha de alta</dt>
-            <dd>{product ? formatUtc(product.dateAdded) : 'Se registra al guardar'}</dd>
+            <dd>{product ? formatDate(product.dateAdded, timeZone) : 'Se registra al guardar'}</dd>
           </div>
           <div>
             <dt>Dado de alta por</dt>
@@ -227,7 +228,7 @@ export function ProductForm({ categories, product, username }: Props) {
           </div>
           <div>
             <dt>Última modificación</dt>
-            <dd>{product ? `${formatUtc(product.updatedDate)} (se actualiza al guardar)` : 'Se registra al guardar'}</dd>
+            <dd>{product ? `${formatDate(product.updatedDate, timeZone)} (se actualiza al guardar)` : 'Se registra al guardar'}</dd>
           </div>
           <div>
             <dt>Modificado por</dt>

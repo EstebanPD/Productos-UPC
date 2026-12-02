@@ -50,6 +50,10 @@
 | Solo se borra lo que está vacío (409 con el motivo) | Borrar en cascada eliminaría productos sin aviso. La base también lo impide con `ON DELETE RESTRICT` |
 | Permisos en la API (`@Roles(admin)`) y no solo en el Front | El botón oculto no protege nada; un manager recibe 403 aunque llame a la API directo |
 
+## Fechas en hora local (corrección)
+
+Al principio la tabla y el filtro de fechas trabajaban en UTC. Un producto editado a las 7:41 p. m. del 1 de diciembre en Bogotá quedaba como "2 dic, 0:41 UTC" y no aparecía al filtrar el 1 de diciembre. Lo detecté comparando con la base, cuyo cliente muestra la hora local. Elegí mostrar y filtrar en la zona del navegador, con la zona siempre visible. La API y la base no cambian: siguen en UTC ISO 8601.
+
 ## Lo que acepté de la IA sin cambios
 - Modelo de 3 tablas donde el producto solo referencia la SubCategoría (la Categoría se deriva), más un `CHECK` del prefijo del código.
 - Server Actions de Next como BFF, en lugar de llamar a la API desde el navegador.

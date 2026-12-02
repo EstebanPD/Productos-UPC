@@ -3,11 +3,12 @@ import { PageHeader } from '@/components/PageHeader';
 import { ProductForm } from '@/components/ProductForm';
 import { RoleNotice } from '@/components/RoleNotice';
 import { getCategories, getSessionUser } from '@/lib/api';
+import { getTimeZone } from '@/lib/timezone-server';
 
 export const metadata: Metadata = { title: 'Nuevo producto' };
 
 export default async function NewProductPage() {
-  const [user, categories] = await Promise.all([getSessionUser(), getCategories()]);
+  const [user, categories, timeZone] = await Promise.all([getSessionUser(), getCategories(), getTimeZone()]);
   if (user.role !== 'admin') {
     return (
       <RoleNotice
@@ -20,7 +21,7 @@ export default async function NewProductPage() {
   return (
     <>
       <PageHeader title="Nuevo producto" back={{ href: '/products', label: 'Volver al listado' }} />
-      <ProductForm categories={categories} username={user.username} />
+      <ProductForm categories={categories} username={user.username} timeZone={timeZone} />
     </>
   );
 }

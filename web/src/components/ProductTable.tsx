@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { inRange, isDay, rangeError } from '@/lib/date-range';
 import { formatUtc } from '@/lib/format';
+import { formatDate, zoneLabel } from '@/lib/timezone';
 import { SORT_COOKIE, SORT_OPTIONS, isSortKey, sortProducts, sortStateFor, toggleSort, type SortKey } from '@/lib/sort';
 import type { Category, Product } from '@/lib/types';
 import { DeleteProductButton } from './DeleteProductButton';
@@ -16,11 +17,12 @@ interface Props {
   canEdit: boolean;
   highlightId?: number;
   initialSort: SortKey;
+  timeZone: string;
 }
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-export function ProductTable({ products, categories, canEdit, highlightId, initialSort }: Props) {
+export function ProductTable({ products, categories, canEdit, highlightId, initialSort, timeZone }: Props) {
   const params = useSearchParams();
   const pathname = usePathname();
   const [query, setQuery] = useState(params.get('q') ?? '');
@@ -61,10 +63,10 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
         (!category || p.categoryCode === category) &&
         (!subcategory || p.subCategoryCode === subcategory) &&
         (!q || p.upcCode.includes(q) || (p.upcDescription ?? '').toLowerCase().includes(q)) &&
-        (dateError !== null || inRange(p.updatedDate, from, to)),
+        (dateError !== null || inRange(p.updatedDate, from, to, timeZone)),
     );
     return sortProducts(filtered, sort);
-  }, [products, query, category, subcategory, from, to, dateError, sort]);
+  }, [products, query, category, subcategory, from, to, dateError, sort, timeZone]);
 
   const clearFilters = () => {
     setQuery('');
@@ -158,7 +160,7 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
         </div>
 
         <fieldset className={styles.range}>
-          <legend>Modificado entre (UTC)</legend>
+          <legend>Modificado entre (tu hora, {zoneLabel(timeZone)})</legend>
           <div className={styles.rangeInputs}>
             <div className="field">
               <label htmlFor="filtro-desde" className="visually-hidden">
@@ -262,10 +264,14 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
                 <td translate="no">{p.categoryCode}</td>
                 <td translate="no">{p.subCategoryCode}</td>
                 <td className={styles.date}>
-                  <time dateTime={p.dateAdded}>{formatUtc(p.dateAdded)}</time>
+                  <time dateTime={p.dateAdded} title={formatUtc(p.dateAdded)}>
+                    {formatDate(p.dateAdded, timeZone)}
+                  </time>
                 </td>
                 <td className={styles.date}>
-                  <time dateTime={p.updatedDate}>{formatUtc(p.updatedDate)}</time>
+                  <time dateTime={p.updatedDate} title={formatUtc(p.updatedDate)}>
+                    {formatDate(p.updatedDate, timeZone)}
+                  </time>
                 </td>
                 <td className={styles.actions}>
                   <Link href={`/products/${p.id}`}>Ver</Link>

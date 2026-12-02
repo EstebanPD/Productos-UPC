@@ -191,6 +191,10 @@ import_rows (cada fila del CSV tal como vino + estado + errores/advertencias)
 
 El producto guarda solo su SubCategoría; la Categoría se obtiene a través de ella. Así es imposible, por diseño, que un producto quede con una Categoría y una SubCategoría que no se correspondan.
 
+### Fechas y zona horaria
+
+La API y la base trabajan solo en UTC ISO 8601 (`2026-12-02T00:41:00Z`), como pide el enunciado. El Front las muestra en la hora local de quien usa la app, con la zona visible (`1 dic 2026, 19:41 GMT-5`), y el valor UTC queda en el atributo `dateTime` y en el tooltip. El filtro "Modificado entre" usa días de esa misma zona: un producto editado a las 7:41 p. m. del 1 de diciembre en Bogotá aparece al filtrar el 1 de diciembre, aunque en UTC ya sea el 2. La zona sale del navegador y se guarda en la cookie `upc_tz` para que el servidor de Next renderice directamente en ella (sin cookie usa UTC).
+
 ### Administración de categorías
 
 El administrador entra desde el botón **Administrar categorías** del listado (ruta `/categories`). Ahí crea categorías principales, anida subcategorías dentro de cada una, les pone o cambia el nombre y elimina las que estén vacías. Las nuevas se guardan en las mismas tablas `categories` y `subcategories` que llenó el CSV, así que aparecen de inmediato en el formulario y en los filtros de productos. Un manager que entre por URL ve un aviso de que su rol no lo permite, y la API responde 403.

@@ -7,17 +7,19 @@ import { PageHeader } from '@/components/PageHeader';
 import { ProductTable } from '@/components/ProductTable';
 import { getCategories, getProducts, getSessionUser } from '@/lib/api';
 import { DEFAULT_SORT, SORT_COOKIE, isSortKey } from '@/lib/sort';
+import { getTimeZone } from '@/lib/timezone-server';
 
 export const metadata: Metadata = { title: 'Productos' };
 
 type Search = Promise<{ creado?: string; actualizado?: string; eliminado?: string }>;
 
 export default async function ProductsPage({ searchParams }: { searchParams: Search }) {
-  const [user, products, categories, params] = await Promise.all([
+  const [user, products, categories, params, timeZone] = await Promise.all([
     getSessionUser(),
     getProducts(),
     getCategories(),
     searchParams,
+    getTimeZone(),
   ]);
   const canEdit = user.role === 'admin';
   const savedSort = (await cookies()).get(SORT_COOKIE)?.value;
@@ -62,6 +64,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           canEdit={canEdit}
           highlightId={highlightId}
           initialSort={initialSort}
+          timeZone={timeZone}
         />
       </Suspense>
     </>

@@ -5,6 +5,8 @@ import { Barcode } from '@/components/Barcode';
 import { DeleteProductButton } from '@/components/DeleteProductButton';
 import { getProduct, getSessionUser } from '@/lib/api';
 import { formatUtc } from '@/lib/format';
+import { formatDate } from '@/lib/timezone';
+import { getTimeZone } from '@/lib/timezone-server';
 import styles from './detail.module.css';
 
 type Params = Promise<{ id: string }>;
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ProductDetailPage({ params }: { params: Params }) {
   const { id } = await params;
-  const [user, product] = await Promise.all([getSessionUser(), getProduct(id)]);
+  const [user, product, timeZone] = await Promise.all([getSessionUser(), getProduct(id), getTimeZone()]);
   if (!product) notFound();
   const canEdit = user.role === 'admin';
 
@@ -63,7 +65,9 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           <div>
             <dt>Fecha de alta</dt>
             <dd>
-              <time dateTime={product.dateAdded}>{formatUtc(product.dateAdded)}</time>
+              <time dateTime={product.dateAdded} title={formatUtc(product.dateAdded)}>
+                {formatDate(product.dateAdded, timeZone)}
+              </time>
             </dd>
           </div>
           <div>
@@ -73,7 +77,9 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           <div>
             <dt>Última modificación</dt>
             <dd>
-              <time dateTime={product.updatedDate}>{formatUtc(product.updatedDate)}</time>
+              <time dateTime={product.updatedDate} title={formatUtc(product.updatedDate)}>
+                {formatDate(product.updatedDate, timeZone)}
+              </time>
             </dd>
           </div>
           <div>

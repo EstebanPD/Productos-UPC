@@ -1,7 +1,9 @@
+import { dayIn } from './timezone';
+
 /**
- * Filtro por rango de fechas de modificación. Las fechas del catálogo están en
- * UTC y la tabla las muestra en UTC, así que el rango también se interpreta en UTC:
- * "desde" incluye el día completo desde las 00:00:00Z y "hasta" hasta las 23:59:59Z.
+ * Filtro por rango de fechas de modificación. Las fechas llegan en UTC, pero el
+ * rango se interpreta en la zona horaria del usuario (la misma con la que se
+ * muestran): "desde" y "hasta" son días calendario completos en esa zona.
  */
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -9,10 +11,10 @@ export function isDay(value: string | null | undefined): value is string {
   return !!value && DAY.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 }
 
-export function inRange(iso: string, from: string, to: string): boolean {
-  const t = Date.parse(iso);
-  if (isDay(from) && t < Date.parse(`${from}T00:00:00Z`)) return false;
-  if (isDay(to) && t > Date.parse(`${to}T23:59:59.999Z`)) return false;
+export function inRange(iso: string, from: string, to: string, tz: string): boolean {
+  const day = dayIn(iso, tz);
+  if (isDay(from) && day < from) return false;
+  if (isDay(to) && day > to) return false;
   return true;
 }
 
