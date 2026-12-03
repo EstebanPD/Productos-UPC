@@ -43,11 +43,6 @@ export class ProductsController {
     return this.products.create(dto, user);
   }
 
-  /**
-   * Solo PUT: la regla de negocio exige upcCode, categoryCode y subCategoryCode
-   * también al editar, así que la actualización siempre envía el producto
-   * completo (reemplazo), que es la semántica de PUT y no la de PATCH.
-   */
   @Put(':id')
   @Roles(Role.Admin)
   update(

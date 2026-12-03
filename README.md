@@ -149,19 +149,38 @@ Formato de error:
 
 Un error inesperado devuelve `500` con un `errorId`; el detalle técnico completo queda en el log de la API (`docker compose logs api`) junto a ese `errorId`.
 
+## Colección de Postman
+
+En la raíz está [`productos-upc.postman_collection.json`](productos-upc.postman_collection.json), con los 43 requests de la API agrupados por carpeta: Auth, Productos, Catálogo, Administración de categorías, Administración de usuarios, Monitoreo y Seguridad. Cada uno lleva su descripción y los casos de error esperados (400, 401, 403, 404, 405, 409).
+
+**Postman**
+
+1. Levanta el proyecto (con Docker o por separado) para que la API responda en `http://localhost:3000`.
+2. En Postman: **Import** → elige el archivo.
+3. Ejecuta **Auth → Login admin** y **Auth → Login manager**. Postman guarda los tokens solo en las variables `token` y `managerToken` de la colección.
+4. Prueba cualquier request. Las carpetas de administración se pueden correr completas con el **Runner**: crean una categoría `HOG`, una subcategoría `HOG-LIM` y un manager de prueba, y al final los eliminan.
+
+**Hoppscotch** (online): **Collections → Import → Postman collection**. Hoppscotch no ejecuta los scripts de Postman, así que después del login copia el `accessToken` a la variable `token` (o `managerToken`). Desde el navegador, la API solo acepta el origen del Front (`CORS_ORIGIN`): activa la extensión o el proxy de Hoppscotch, o levanta la API con `CORS_ORIGIN=http://localhost:3001,https://hoppscotch.io`.
+
+**Línea de comandos** (opcional):
+
+```bash
+npx newman run productos-upc.postman_collection.json --folder Auth --folder "Administración de usuarios (admin)"
+```
+
+Las variables `baseUrl`, `productId`, `categoryCode`, `subcategoryCode`, `newCategoryCode`, `newSubcategoryCode` y `newUsername` se pueden cambiar en la pestaña **Variables** de la colección.
+
 ## Desarrollo sin Docker (API y Front)
 
 ```bash
 docker compose up -d db                 # solo la base
 
-cd api
-cp .env.example .env
+cd api                                  # usa api/.env (incluido en el repo)
 npm ci
 npm run load                            # compila, migra y carga el CSV
 npm run start:dev                       # http://localhost:3000
 
-cd ../web
-cp .env.example .env.local
+cd ../web                               # usa web/.env (incluido en el repo)
 npm ci
 npm run dev                             # http://localhost:3001
 ```
@@ -173,9 +192,11 @@ cd api
 npm test
 ```
 
-35 pruebas unitarias (Jest) que cubren la validación del CSV, los campos obligatorios, el UPC único, el login y los permisos por rol.
+49 pruebas unitarias (Jest) que cubren la validación del CSV, los campos obligatorios, el UPC único, el login, los permisos por rol y la administración de categorías y usuarios.
 
 ## Variables de entorno
+
+`api/.env` y `web/.env` vienen en el repositorio para poder levantar cada parte por separado sin configurar nada. Solo contienen valores de **desarrollo** que ya están públicos en `docker-compose.yml` y en el enunciado (base local, usuarios de prueba, un `JWT_SECRET` de desarrollo). En cualquier otro ambiente se definen como variables de entorno reales, que tienen prioridad sobre el archivo, y el `JWT_SECRET` debe cambiarse.
 
 | Variable | Servicio | Por defecto (solo desarrollo) | Descripción |
 |---|---|---|---|
@@ -245,7 +266,7 @@ El enunciado pide varias cosas que contradicen prácticas básicas de seguridad 
 | El Front descarga todo el listado para validar el UPC | La API valida y responde 409; el Front muestra el error en el campo | Evita carreras y no escala; la base tiene la última palabra (UNIQUE) |
 | `PUT / PATCH` para actualizar | Solo `PUT /products/:id` con el producto completo | La regla exige `upcCode`, `categoryCode` y `subCategoryCode` al editar: es un reemplazo, que es lo que significa PUT. Un PATCH que exige todos los campos sería engañoso |
 | `UpcCode` como campo numérico | `char(12)` con `CHECK '^[0-9]{12}$'` | Un número pierde los ceros a la izquierda (el Id 102 es `010433218194`) |
-| `.env` dentro del repositorio | Valores por defecto de desarrollo en `docker-compose.yml` + `.env.example` | Levanta sin configurar nada y no se versionan secretos |
+| `.env` dentro del repositorio | `api/.env` y `web/.env` solo con valores de desarrollo, los mismos que ya están en `docker-compose.yml` y en el enunciado | Se puede levantar cada parte por separado sin configurar nada, y no se publica ningún secreto real |
 | Endpoint `POST /load` sin token | Worker dedicado que corre al levantar el stack | No exponer una operación masiva sin autenticación |
 
 Sobre el CSV ("cargar todas las filas tal como vienen"): las 120 filas se guardan intactas en `import_rows`, pero solo pasan al catálogo las que cumplen las reglas de negocio. Normalizaciones automáticas (sin adivinar): recortar espacios, pasar códigos a mayúsculas y reparar una descripción con una coma sin comillas cuando el resultado es inequívoco. Se rechaza (con motivo) lo que no se puede corregir sin inventar datos: UPC de 11 dígitos, en notación científica o con letras; Categoría o SubCategoría vacías o que no se corresponden; fechas que no son ISO 8601; y un UPC repetido con datos distintos (se conserva el primero).
@@ -253,9 +274,10 @@ Sobre el CSV ("cargar todas las filas tal como vienen"): las 120 filas se guarda
 ## Estructura
 
 ```
-api/            NestJS: auth, catalog, products, health, import (worker), database (migraciones)
-web/            Next.js: app/(app)/products, app/login, components, lib
+api/            NestJS: auth, catalog, products, users, health, import (worker), database (migraciones)
+web/            Next.js: app/(app)/products, categories y users, app/login, components, lib
 data/           productos.csv entregado
 ia/             uso de IA: prompts, planes y decisiones
 docker-compose.yml
+productos-upc.postman_collection.json   colección con todos los endpoints
 ```

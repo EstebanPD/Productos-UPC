@@ -4,6 +4,9 @@ dist/
 coverage/
 .env
 .env.local
+# Se versionan solo los .env de desarrollo (sin secretos reales): ver README.
+!api/.env
+!web/.env
 *.log
 .DS_Store
 *.tsbuildinfo

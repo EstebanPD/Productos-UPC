@@ -17,7 +17,7 @@
 | 11 | El Front envía `DateAdded`, `AddedBy`, `UpdatedDate`, `ModifiedBy` | Un usuario puede falsificar la auditoría | Los pone el servidor (UTC + usuario del token). Si el cliente los envía, 400 | A08 |
 | 12 | El Front descarga todo el listado para validar el UPC | Carrera entre dos usuarios y no escala | La API valida y responde 409; además hay `UNIQUE` en la base y se captura la violación | — |
 | 13 | `UpcCode` como campo numérico | Pierde ceros a la izquierda: `010433218194` quedaría como `10433218194` | `char(12)` + `CHECK '^[0-9]{12}$'`. Ocupa 13 bytes contra 8 de un `bigint`: diferencia irrelevante frente a la integridad | — |
-| 14 | `.env` versionado | Normaliza subir secretos al repositorio | Defaults de desarrollo en `docker-compose.yml` (levanta sin configurar nada) y `.env.example` documentados | A05 |
+| 14 | `.env` versionado | Normaliza subir secretos al repositorio | Se versionan `api/.env` y `web/.env`, pero solo con valores de desarrollo que ya son públicos (los de `docker-compose.yml` y el enunciado). Así cada parte levanta por separado. En otro ambiente se usan variables de entorno reales y otro `JWT_SECRET` | A05 |
 | 15 | `POST /load` sin token | Cualquiera puede lanzar una operación masiva | Worker que corre al levantar el stack (`csv-worker`), sin HTTP | A01 |
 | 16 | Actualizar con `PUT / PATCH` | Dos verbos con el mismo comportamiento confunden: un PATCH que exige todos los campos no es parcial | Solo `PUT /products/:id`. La regla de negocio pide los tres códigos al editar, así que la edición es un reemplazo completo | — |
 
