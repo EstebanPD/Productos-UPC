@@ -1,5 +1,11 @@
 # Catálogo de Productos UPC
 
+> **Nota sobre una versión rediseñada (opcional)**
+>
+> Después de la fecha de entrega se hizo un rediseño visual del frontend para mejorar la experiencia de uso del producto. Está en la rama [`redesign`](https://github.com/EstebanPD/Productos-UPC/tree/redesign) (commit `26a8431`, creada a partir de `development`) e incluye, entre otros cambios, una barra lateral colapsable, un estilo visual *Clean Light*, iconos Lucide y esqueletos de carga.
+>
+> La versión 1 entregada a tiempo en esta rama cumple con todos los requisitos de la prueba y es la que debe evaluarse. El rediseño se comparte únicamente como un plus opcional de revisión, por si resulta de interés.
+
 Aplicación full-stack para administrar un catálogo de productos identificados por código UPC.
 
 - **API:** NestJS 11 + TypeORM 0.3 + PostgreSQL 16 (`api/`)
