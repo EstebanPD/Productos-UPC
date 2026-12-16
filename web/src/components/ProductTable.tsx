@@ -383,7 +383,7 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
                         <span className={styles.thumb} data-tone={tone} aria-hidden="true">
                           <Package />
                         </span>
-                        <Link href={`/products/${p.id}`} title="Ver el detalle" className={styles.nameLink}>
+                        <Link prefetch={false} href={`/products/${p.id}`} title="Ver el detalle" className={styles.nameLink}>
                           {p.upcDescription ?? <em className={styles.noName}>Sin descripción</em>}
                         </Link>
                       </div>
@@ -415,6 +415,7 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
                       {canEdit ? (
                         <>
                           <Link
+                            prefetch={false}
                             href={`/products/${p.id}/edit`}
                             className="btn btn-quiet btn-icon"
                             aria-label={`Editar ${p.upcDescription ?? p.upcCode}`}
@@ -425,7 +426,7 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
                           <DeleteProductButton id={p.id} name={p.upcDescription ?? p.upcCode} variant="link" />
                         </>
                       ) : (
-                        <Link href={`/products/${p.id}`} className="btn btn-quiet btn-sm">
+                        <Link prefetch={false} href={`/products/${p.id}`} className="btn btn-quiet btn-sm">
                           Ver detalle
                           <ChevronRight aria-hidden="true" />
                         </Link>

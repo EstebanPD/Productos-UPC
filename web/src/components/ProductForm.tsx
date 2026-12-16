@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useEffect, useState } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import { CircleAlert, ClipboardList, FolderTree, Hash, Save } from 'lucide-react';
 import { saveProductAction, type ProductFormState } from '@/app/actions/products';
 import { formatDate } from '@/lib/timezone';
@@ -62,10 +62,15 @@ export function ProductForm({ categories, product, username, timeZone }: Props) 
     setLocalErrors(errors);
     setTouched({ upcCode: 'yes', categoryCode: 'yes', subCategoryCode: 'yes' });
     const first = Object.entries(errors).find(([, msg]) => msg)?.[0];
+    e.preventDefault();
     if (first) {
-      e.preventDefault();
       document.getElementById(first)?.focus();
+      return;
     }
+    // Se envía a mano: con <form action>, React reinicia el formulario al terminar
+    // y los selectores quedarían vacíos tras un error del servidor.
+    const data = new FormData(e.currentTarget);
+    startTransition(() => formAction(data));
   };
 
   const initial = {

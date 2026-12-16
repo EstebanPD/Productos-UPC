@@ -9,7 +9,7 @@ import { UsersService } from './users.service';
 
 const manager = {
   id: 5,
-  username: 'ana@prueba.local',
+  username: 'ana@demo.local',
   role: Role.Manager,
   createdAt: new Date('2026-12-01T10:00:00Z'),
   passwordChangedAt: null,
@@ -32,7 +32,7 @@ describe('UsersService', () => {
   it('crea siempre con rol manager y guarda la contraseña con bcrypt', async () => {
     const { repo, service } = setup();
     await service.create({
-      username: 'luis@prueba.local',
+      username: 'luis@demo.local',
       password: 'una-clave-larga',
     });
     const created = repo.create.mock.calls[0][0];
@@ -55,7 +55,7 @@ describe('UsersService', () => {
     repo.exists.mockResolvedValue(true);
     await expect(
       service.create({
-        username: 'ana@prueba.local',
+        username: 'ana@demo.local',
         password: 'otra-clave-larga',
       }),
     ).rejects.toBeInstanceOf(ConflictException);
@@ -65,7 +65,7 @@ describe('UsersService', () => {
     const { service } = setup();
     await expect(
       service.create({
-        username: 'luis@prueba.local',
+        username: 'luis@demo.local',
         password: 'luis12345678',
       }),
     ).rejects.toBeInstanceOf(BadRequestException);

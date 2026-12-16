@@ -8,6 +8,13 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
+import { QueryFailedError } from 'typeorm';
+
+/** Errores de PostgreSQL causados por el valor recibido, no por un fallo del servidor. */
+const PG_BAD_INPUT = new Set([
+  '22003', // número fuera de rango (por ejemplo, un id enorme)
+  '22021', // carácter no válido en UTF-8 (por ejemplo, un byte nulo)
+]);
 
 /**
  * Manejo centralizado de errores.
@@ -38,6 +45,27 @@ export class AllExceptionsFilter implements ExceptionFilter {
       return;
     }
 
+    if (
+      exception instanceof QueryFailedError &&
+      PG_BAD_INPUT.has((exception.driverError as { code?: string })?.code ?? '')
+    ) {
+      res.status(HttpStatus.BAD_REQUEST).json({
+        statusCode: HttpStatus.BAD_REQUEST,
+        error: 'Bad Request',
+        message: 'La petición contiene un valor no válido',
+      });
+      return;
+    }
+
+    if (isPayloadTooLarge(exception)) {
+      res.status(HttpStatus.PAYLOAD_TOO_LARGE).json({
+        statusCode: HttpStatus.PAYLOAD_TOO_LARGE,
+        error: 'Payload Too Large',
+        message: 'La petición es demasiado grande',
+      });
+      return;
+    }
+
     const errorId = randomUUID();
     this.logger.error(
       `[${errorId}] ${req.method} ${req.originalUrl}: ${
@@ -51,4 +79,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
       errorId,
     });
   }
+}
+
+/** body-parser lanza un error propio, no una HttpException, si el body supera el límite. */
+function isPayloadTooLarge(exception: unknown): boolean {
+  return (
+    exception instanceof Error &&
+    (exception as Error & { type?: string }).type === 'entity.too.large'
+  );
 }

@@ -49,7 +49,7 @@
     },
     {
       "key": "newUsername",
-      "value": "nuevo.manager@prueba.local"
+      "value": "nuevo.manager@demo.local"
     },
     {
       "key": "userId",
@@ -86,7 +86,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"admin@prueba.local\",\n  \"password\": \"Admin123!\"\n}",
+              "raw": "{\n  \"username\": \"admin@demo.local\",\n  \"password\": \"Admin123!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -134,7 +134,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"manager@prueba.local\",\n  \"password\": \"Manager123!\"\n}",
+              "raw": "{\n  \"username\": \"manager@demo.local\",\n  \"password\": \"Manager123!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -182,7 +182,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"admin@prueba.local\",\n  \"password\": \"incorrecta\"\n}",
+              "raw": "{\n  \"username\": \"admin@demo.local\",\n  \"password\": \"incorrecta\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -202,7 +202,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/login?username=admin@prueba.local&password=Admin123!",
+              "raw": "{{baseUrl}}/auth/login?username=admin@demo.local&password=Admin123!",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1199,7 +1199,7 @@
             "description": "El rol no se acepta del cliente.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"otro.manager@prueba.local\",\n  \"password\": \"una frase larga de prueba\",\n  \"role\": \"admin\"\n}",
+              "raw": "{\n  \"username\": \"otro.manager@demo.local\",\n  \"password\": \"una frase larga de prueba\",\n  \"role\": \"admin\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1241,7 +1241,7 @@
             "description": "Mínimo 10 caracteres.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"otro.manager@prueba.local\",\n  \"password\": \"corta\"\n}",
+              "raw": "{\n  \"username\": \"otro.manager@demo.local\",\n  \"password\": \"corta\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1283,7 +1283,7 @@
             "description": "El correo ya existe.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"manager@prueba.local\",\n  \"password\": \"una frase larga de prueba\"\n}",
+              "raw": "{\n  \"username\": \"manager@demo.local\",\n  \"password\": \"una frase larga de prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1413,7 +1413,7 @@
             "description": "Los admin no se gestionan desde este módulo.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"hack@prueba.local\"\n}",
+              "raw": "{\n  \"username\": \"hack@demo.local\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

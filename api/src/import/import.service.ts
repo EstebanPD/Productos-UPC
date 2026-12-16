@@ -84,6 +84,13 @@ export class ImportService {
         warningRows: [],
       };
 
+      // Filas que ya entraron al catálogo en cargas anteriores. No se reinsertan:
+      // si un producto se eliminó o cambió de UPC desde la app, eso se respeta.
+      const previousRows = await em.query<{ raw_line: string }[]>(
+        `SELECT DISTINCT raw_line FROM import_rows WHERE status IN ('imported', 'already_loaded')`,
+      );
+      const alreadyImported = new Set(previousRows.map((r) => r.raw_line));
+
       const seenUpc = new Map<
         string,
         { line: number; data: NormalizedProductRow }
@@ -92,6 +99,7 @@ export class ImportService {
       for (const { record, raw, info } of records) {
         const line = info.lines;
         const sourceId = record[0] ?? '';
+        const rawLine = raw.replace(/\r?\n$/, '');
         const result = validateCsvRow(record);
         const errors = [...result.errors];
         let status: ImportRowStatus;
@@ -112,9 +120,10 @@ export class ImportService {
             );
           } else {
             seenUpc.set(result.data.upcCode, { line, data: result.data });
-            status = (await this.upsertProduct(em, result.data))
-              ? 'imported'
-              : 'already_loaded';
+            const inserted =
+              !alreadyImported.has(rawLine) &&
+              (await this.upsertProduct(em, result.data));
+            status = inserted ? 'imported' : 'already_loaded';
           }
         }
 
@@ -143,7 +152,7 @@ export class ImportService {
           [
             fileSha256,
             line,
-            raw.replace(/\r?\n$/, ''),
+            rawLine,
             JSON.stringify(record),
             status,
             JSON.stringify(errors),
@@ -228,7 +237,7 @@ export class ImportService {
       {
         username: this.config.get<string>(
           'SEED_ADMIN_USERNAME',
-          'admin@prueba.local',
+          'admin@demo.local',
         ),
         password: this.config.get<string>('SEED_ADMIN_PASSWORD', 'Admin123!'),
         role: Role.Admin,
@@ -236,7 +245,7 @@ export class ImportService {
       {
         username: this.config.get<string>(
           'SEED_MANAGER_USERNAME',
-          'manager@prueba.local',
+          'manager@demo.local',
         ),
         password: this.config.get<string>(
           'SEED_MANAGER_PASSWORD',

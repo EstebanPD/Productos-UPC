@@ -2,6 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
+import { clientIpHeaders } from './client-ip';
 import { API_URL, SESSION_COOKIE } from './config';
 import type { ApiErrorBody, Category, CategoryNode, ManagedUser, Product, SessionUser } from './types';
 
@@ -28,6 +29,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers: {
       ...(init.body ? { 'Content-Type': 'application/json' } : {}),
       Authorization: `Bearer ${token}`,
+      ...(await clientIpHeaders()),
       ...init.headers,
     },
   });
@@ -51,7 +53,7 @@ export async function getProduct(id: string): Promise<Product | null> {
   try {
     return await apiFetch<Product>(`/products/${id}`);
   } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
+    if (err instanceof ApiError && (err.status === 404 || err.status === 400)) return null;
     throw err;
   }
 }

@@ -2,6 +2,8 @@
 
 Aplicación full stack para administrar un catálogo de productos identificados por código de barras UPC: inicio de sesión con roles, carga masiva desde CSV, búsqueda y filtros, y administración de productos, categorías y usuarios.
 
+**[Ver la demo en vivo](https://productos.estebanpinilladev.com)** · Entra con `admin@demo.local` / `Admin123!` o, en modo solo consulta, con `manager@demo.local` / `Manager123!`. Los datos se restauran cada noche.
+
 ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
@@ -48,7 +50,8 @@ flowchart LR
 | **API** (`api/`) | NestJS 11, TypeORM, PostgreSQL 16, Passport JWT, class-validator, Jest |
 | **Worker** (`api/src/worker`) | Proceso NestJS sin HTTP: aplica las migraciones y carga el CSV |
 | **Front** (`web/`) | Next.js 15 (App Router), React 19, TypeScript, CSS Modules |
-| **Infraestructura** | Docker Compose con *healthchecks*; la API y el front corren sin usuario root |
+| **Despliegue** | Vercel (front y API) y Supabase (PostgreSQL) |
+| **Entorno local** | Docker Compose con *healthchecks*; la API y el front corren sin usuario root |
 
 ## Decisiones técnicas
 
@@ -58,7 +61,8 @@ flowchart LR
 - **UPC como texto, no como número,** para conservar los ceros a la izquierda.
 - **Auditoría del lado del servidor.** Quién y cuándo modificó un producto sale del token y del reloj del servidor, nunca del cliente.
 - **Errores sin fugas de información.** Ante un fallo inesperado, el cliente recibe un `errorId` y el detalle queda en el log.
-- **Carga trazable.** Cada fila del CSV se guarda tal como llegó, con su estado y sus motivos. Solo se corrige lo que es inequívoco.
+- **Carga trazable y repetible.** Cada fila del CSV se guarda tal como llegó, con su estado y sus motivos. Volver a cargar no duplica productos ni revive los eliminados.
+- **Límite de peticiones por persona.** El front reenvía la IP real a la API con una clave interna, así un ataque al login no bloquea a los demás usuarios.
 
 ## Cómo ejecutarlo
 
@@ -70,12 +74,12 @@ cd Productos-UPC
 docker compose up -d --build
 ```
 
-Abre **http://localhost:3001** y entra con uno de los usuarios de demostración:
+Abre **http://localhost:3001** y entra con uno de estos usuarios:
 
 | Rol | Usuario | Contraseña |
 |---|---|---|
-| Administrador | `admin@prueba.local` | `Admin123!` |
-| Manager | `manager@prueba.local` | `Manager123!` |
+| Administrador | `admin@demo.local` | `Admin123!` |
+| Manager | `manager@demo.local` | `Manager123!` |
 
 La API queda en http://localhost:3000 y su estado en `/health`. Para ver el resumen de la carga, usa `docker compose logs csv-worker`. Para empezar de cero, `docker compose down -v`.
 
@@ -106,7 +110,7 @@ npm run dev                  # http://localhost:3001
 <details>
 <summary>Variables de entorno</summary>
 
-Los archivos `.env` incluidos solo tienen valores de desarrollo local. En cualquier otro ambiente, define variables reales y cambia `JWT_SECRET` y las contraseñas iniciales.
+Los archivos `.env` incluidos solo tienen valores de desarrollo local. En cualquier otro ambiente, define variables reales y cambia `JWT_SECRET`, `INTERNAL_API_KEY` y las contraseñas iniciales.
 
 | Variable | Servicio | Descripción |
 |---|---|---|
@@ -114,6 +118,8 @@ Los archivos `.env` incluidos solo tienen valores de desarrollo local. En cualqu
 | `JWT_SECRET` | API | Secreto de firma, mínimo 32 caracteres |
 | `JWT_EXPIRES_IN` | API | Duración de la sesión (`8h` por defecto) |
 | `CORS_ORIGIN` | API | Orígenes permitidos, separados por coma |
+| `INTERNAL_API_KEY` | API, front | Clave compartida para confiar en la IP que reenvía el front |
+| `DB_POOL_MAX` | API, worker | Conexiones máximas a la base (`10` por defecto) |
 | `CSV_PATH` | Worker | Archivo a cargar |
 | `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` | Worker | Administrador inicial |
 | `SEED_MANAGER_USERNAME`, `SEED_MANAGER_PASSWORD` | Worker | Manager inicial |
@@ -145,7 +151,7 @@ npm ci
 npm test
 ```
 
-49 pruebas unitarias cubren la validación del CSV, el login, los permisos por rol y las reglas de productos, categorías y usuarios.
+55 pruebas unitarias cubren la validación del CSV, el login, los permisos por rol, el límite de peticiones y las reglas de productos, categorías y usuarios.
 
 ## Autor
 

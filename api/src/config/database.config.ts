@@ -25,7 +25,9 @@ export function buildDataSourceOptions(
     type: 'postgres',
     url:
       env.DATABASE_URL ??
-      'postgresql://prueba:prueba123@localhost:5432/productos_upc',
+      'postgresql://upc:upc_dev@localhost:5432/productos_upc',
+    // En funciones serverless conviene un pool pequeño: cada instancia abre el suyo.
+    extra: { max: Number(env.DB_POOL_MAX ?? 10) },
     entities: ENTITIES,
     migrations: [
       InitialSchema1764600000000,

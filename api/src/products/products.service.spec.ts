@@ -11,7 +11,7 @@ import { ProductsService } from './products.service';
 
 const admin: AuthUser = {
   id: 1,
-  username: 'admin@prueba.local',
+  username: 'admin@demo.local',
   role: Role.Admin,
 };
 const dto = {

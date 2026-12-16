@@ -2,6 +2,7 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { clientIpHeaders } from '@/lib/client-ip';
 import { API_URL, COOKIE_SECURE, SESSION_COOKIE } from '@/lib/config';
 
 export interface LoginState {
@@ -20,7 +21,7 @@ export async function loginAction(_: LoginState, formData: FormData): Promise<Lo
   try {
     res = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await clientIpHeaders()) },
       body: JSON.stringify({ username, password }),
       cache: 'no-store',
     });

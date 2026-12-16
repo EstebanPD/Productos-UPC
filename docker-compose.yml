@@ -1,14 +1,14 @@
-name: prueba-upc
+name: productos-upc
 
 services:
   db:
     image: postgres:16-alpine
-    container_name: prueba-upc-db
+    container_name: productos-upc-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-productos_upc}
-      POSTGRES_USER: ${POSTGRES_USER:-prueba}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prueba123}
+      POSTGRES_USER: ${POSTGRES_USER:-upc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-upc_dev}
       TZ: UTC
       PGTZ: UTC
     ports:
@@ -26,10 +26,10 @@ services:
   # Se puede volver a ejecutar sin duplicar: docker compose run --rm csv-worker
   csv-worker:
     build: ./api
-    container_name: prueba-upc-csv-worker
+    container_name: productos-upc-csv-worker
     command: ["node", "dist/worker/main.js"]
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@db:5432/${POSTGRES_DB:-productos_upc}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-upc}:${POSTGRES_PASSWORD:-upc_dev}@db:5432/${POSTGRES_DB:-productos_upc}
       CSV_PATH: /data/productos.csv
     volumes:
       - ./data:/data:ro
@@ -40,13 +40,14 @@ services:
 
   api:
     build: ./api
-    container_name: prueba-upc-api
+    container_name: productos-upc-api
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@db:5432/${POSTGRES_DB:-productos_upc}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-upc}:${POSTGRES_PASSWORD:-upc_dev}@db:5432/${POSTGRES_DB:-productos_upc}
       # Valor SOLO para desarrollo local. En cualquier otro entorno se define fuera del repo.
       JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-cambiar-en-produccion-0123456789}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-only-clave-interna}
       PORT: 3000
     ports:
       - "${API_PORT:-3000}:3000"
@@ -63,9 +64,10 @@ services:
 
   web:
     build: ./web
-    container_name: prueba-upc-web
+    container_name: productos-upc-web
     environment:
       API_URL: http://api:3000
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-only-clave-interna}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
     ports:
       - "${WEB_PORT:-3001}:3001"
@@ -78,7 +80,7 @@ services:
   # Se levanta con: docker compose --profile tools up -d
   adminer:
     image: adminer:4.8.1
-    container_name: prueba-upc-adminer
+    container_name: productos-upc-adminer
     profiles: ["tools"]
     ports:
       - "8080:8080"

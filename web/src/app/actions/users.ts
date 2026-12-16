@@ -24,7 +24,8 @@ function checkUsername(username: string, errors: FieldErrors) {
 function checkPassword(password: string, errors: FieldErrors) {
   if (!password) errors.password = 'Escribe una contraseña.';
   else if (password.length < 10) errors.password = 'Mínimo 10 caracteres.';
-  else if (password.length > 72) errors.password = 'Máximo 72 caracteres.';
+  else if (new TextEncoder().encode(password).length > 72)
+    errors.password = 'Es demasiado larga: máximo 72 caracteres (las tildes y la ñ cuentan doble).';
 }
 
 function fromApiError(err: ApiError): UserFormState {
