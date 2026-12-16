@@ -1,12 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  Package,
+  PackageSearch,
+  Pencil,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import { inRange, isDay, rangeError } from '@/lib/date-range';
 import { formatUtc } from '@/lib/format';
 import { formatDate, zoneLabel } from '@/lib/timezone';
 import { SORT_COOKIE, SORT_OPTIONS, isSortKey, sortProducts, sortStateFor, toggleSort, type SortKey } from '@/lib/sort';
+import { toneFor } from '@/lib/tone';
 import type { Category, Product } from '@/lib/types';
 import { DeleteProductButton } from './DeleteProductButton';
 import styles from './ProductTable.module.css';
@@ -26,6 +41,7 @@ const PAGE_SIZE = 25;
 export function ProductTable({ products, categories, canEdit, highlightId, initialSort, timeZone }: Props) {
   const params = useSearchParams();
   const pathname = usePathname();
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [category, setCategory] = useState(params.get('category') ?? '');
   const [subcategory, setSubcategory] = useState(params.get('subcategory') ?? '');
@@ -35,13 +51,14 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
   const [page, setPage] = useState(1);
   // En celular los filtros empiezan plegados para que la lista se vea sin desplazarse.
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [shortcut, setShortcut] = useState('Ctrl K');
   const categoryName = useMemo(() => new Map(categories.map((c) => [c.code, c.name])), [categories]);
 
   // Solo las subcategorías de la categoría elegida.
   const subcategories = categories.find((c) => c.code === category)?.subcategories ?? [];
   const dateError = rangeError(from, to);
-  const activeFilters = [query.trim(), category, subcategory, from || to].filter(Boolean).length;
-  const hasFilters = activeFilters > 0;
+  const activeFilters = [category, subcategory, from || to].filter(Boolean).length;
+  const hasFilters = activeFilters > 0 || Boolean(query.trim());
 
   // Los filtros viven en la URL para poder compartir o recargar la vista.
   useEffect(() => {
@@ -54,6 +71,22 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
     const qs = next.toString();
     window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname);
   }, [query, category, subcategory, from, to, pathname]);
+
+  // Atajo de teclado: Ctrl/⌘ + K o "/" llevan el foco a la búsqueda.
+  useEffect(() => {
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut('⌘K');
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const typing = target?.closest('input, textarea, select, [contenteditable="true"]');
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // El orden es una preferencia: se guarda en una cookie (1 año) que el servidor
   // lee al entrar, así la tabla ya llega ordenada y no "salta" al cargar.
@@ -99,267 +132,337 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
   // Función (no componente) para que el botón no se vuelva a montar y conserve el foco.
   const sortHeader = (field: 'alta' | 'modificacion', label: string) => {
     const state = sortStateFor(sort, field);
+    const Icon = state === 'ascending' ? ArrowUp : state === 'descending' ? ArrowDown : ArrowUpDown;
     return (
       <th scope="col" aria-sort={state}>
         <button
           type="button"
           className={styles.sortButton}
+          data-state={state}
           onClick={() => changeSort(toggleSort(sort, field))}
           title={`Ordenar por ${label.toLowerCase()}`}
         >
           {label}
-          <span aria-hidden="true" className={styles.sortIcon} data-state={state}>
-            {state === 'ascending' ? '↑' : state === 'descending' ? '↓' : '↕'}
-          </span>
+          <Icon aria-hidden="true" className={styles.sortIcon} />
         </button>
       </th>
     );
   };
 
   return (
-    <section aria-labelledby="listado">
+    <section aria-labelledby="listado" className={styles.panel}>
       <h2 id="listado" className="visually-hidden">
         Listado de productos
       </h2>
-      <div className={styles.toolbar}>
-        <button
-          type="button"
-          className={`btn btn-secondary ${styles.filtersToggle}`}
-          aria-expanded={filtersOpen}
-          aria-controls="panel-filtros"
-          onClick={() => setFiltersOpen((o) => !o)}
-        >
-          {filtersOpen ? 'Ocultar filtros' : 'Filtrar y ordenar'}
-          {activeFilters > 0 && <span className={styles.badge}>{activeFilters}</span>}
-        </button>
-      </div>
-      <div id="panel-filtros" className={styles.filters} data-open={filtersOpen}>
-        <div className={`field ${styles.search}`}>
-          <label htmlFor="buscar">Buscar</label>
-          <input
-            id="buscar"
-            type="search"
-            className="input"
-            placeholder="Nombre o código UPC…"
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="filtro-categoria">Categoría</label>
-          <select
-            id="filtro-categoria"
-            className="input"
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              // La subcategoría anterior ya no aplica a la nueva categoría.
-              setSubcategory('');
-            }}
-          >
-            <option value="">Todas</option>
-            {categories.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name ? `${c.code} · ${c.name}` : c.code}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="filtro-subcategoria">SubCategoría</label>
-          <select
-            id="filtro-subcategoria"
-            className="input"
-            value={subcategory}
-            onChange={(e) => setSubcategory(e.target.value)}
-            disabled={!category}
-            aria-describedby={category ? undefined : 'filtro-subcategoria-hint'}
-          >
-            <option value="">{category ? 'Todas' : 'Elige una categoría'}</option>
-            {subcategories.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          {!category && (
-            <span id="filtro-subcategoria-hint" className="visually-hidden">
-              Primero elige una categoría para filtrar por subcategoría.
-            </span>
-          )}
-        </div>
 
-        <fieldset className={styles.range}>
-          <legend>Modificado entre (tu hora, {zoneLabel(timeZone)})</legend>
-          <div className={styles.rangeInputs}>
-            <div className="field">
-              <label htmlFor="filtro-desde" className="visually-hidden">
-                Modificado desde
-              </label>
+      <div className={styles.toolbar}>
+        <div className={styles.searchRow}>
+          <div className={styles.search}>
+            <label htmlFor="buscar" className="visually-hidden">
+              Buscar
+            </label>
+            <div className="input-wrap">
+              <Search aria-hidden="true" />
               <input
-                id="filtro-desde"
-                type="date"
-                className="input"
-                value={from}
-                max={to || undefined}
-                onChange={(e) => setFrom(e.target.value)}
-                aria-invalid={Boolean(dateError)}
-                aria-describedby={dateError ? 'filtro-fechas-error' : undefined}
+                ref={searchRef}
+                id="buscar"
+                type="search"
+                className={`input ${styles.searchInput}`}
+                placeholder="Buscar por nombre o código UPC…"
+                autoComplete="off"
+                spellCheck={false}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-keyshortcuts="Control+K Meta+K /"
               />
-            </div>
-            <span aria-hidden="true" className={styles.rangeSep}>
-              a
-            </span>
-            <div className="field">
-              <label htmlFor="filtro-hasta" className="visually-hidden">
-                Modificado hasta
-              </label>
-              <input
-                id="filtro-hasta"
-                type="date"
-                className="input"
-                value={to}
-                min={from || undefined}
-                onChange={(e) => setTo(e.target.value)}
-                aria-invalid={Boolean(dateError)}
-                aria-describedby={dateError ? 'filtro-fechas-error' : undefined}
-              />
+              {query ? (
+                <button
+                  type="button"
+                  className={`btn btn-quiet btn-icon btn-sm ${styles.clearSearch}`}
+                  onClick={() => {
+                    setQuery('');
+                    searchRef.current?.focus();
+                  }}
+                  aria-label="Borrar búsqueda"
+                >
+                  <X aria-hidden="true" />
+                </button>
+              ) : (
+                <kbd className={`kbd ${styles.searchKbd}`} aria-hidden="true">
+                  {shortcut}
+                </kbd>
+              )}
             </div>
           </div>
-          {dateError && (
-            <span id="filtro-fechas-error" className="error" role="alert">
-              {dateError}
-            </span>
-          )}
-        </fieldset>
-
-        <div className="field">
-          <label htmlFor="orden">Ordenar por</label>
-          <select
-            id="orden"
-            className="input"
-            value={sort}
-            onChange={(e) => isSortKey(e.target.value) && changeSort(e.target.value)}
+          <button
+            type="button"
+            className={`btn btn-secondary ${styles.filtersToggle}`}
+            aria-expanded={filtersOpen}
+            aria-controls="panel-filtros"
+            onClick={() => setFiltersOpen((o) => !o)}
           >
-            {SORT_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+            <SlidersHorizontal aria-hidden="true" />
+            {filtersOpen ? 'Ocultar filtros' : 'Filtrar y ordenar'}
+            {activeFilters > 0 && <span className={styles.count}>{activeFilters}</span>}
+          </button>
+        </div>
+
+        <div id="panel-filtros" className={styles.filters} data-open={filtersOpen}>
+          <div className="field">
+            <label htmlFor="filtro-categoria">Categoría</label>
+            <select
+              id="filtro-categoria"
+              className="input"
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                // La subcategoría anterior ya no aplica a la nueva categoría.
+                setSubcategory('');
+              }}
+            >
+              <option value="">Todas</option>
+              {categories.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name ? `${c.code} · ${c.name}` : c.code}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="filtro-subcategoria">SubCategoría</label>
+            <select
+              id="filtro-subcategoria"
+              className="input"
+              value={subcategory}
+              onChange={(e) => setSubcategory(e.target.value)}
+              disabled={!category}
+              aria-describedby={category ? undefined : 'filtro-subcategoria-hint'}
+            >
+              <option value="">{category ? 'Todas' : 'Elige una categoría'}</option>
+              {subcategories.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+            {!category && (
+              <span id="filtro-subcategoria-hint" className="visually-hidden">
+                Primero elige una categoría para filtrar por subcategoría.
+              </span>
+            )}
+          </div>
+
+          <fieldset className={styles.range}>
+            <legend>
+              Modificado entre <span className={styles.zone}>· {zoneLabel(timeZone)}</span>
+            </legend>
+            <div className={styles.rangeInputs}>
+              <div className="field">
+                <label htmlFor="filtro-desde" className="visually-hidden">
+                  Modificado desde
+                </label>
+                <input
+                  id="filtro-desde"
+                  type="date"
+                  className="input"
+                  value={from}
+                  max={to || undefined}
+                  onChange={(e) => setFrom(e.target.value)}
+                  aria-invalid={Boolean(dateError)}
+                  aria-describedby={dateError ? 'filtro-fechas-error' : undefined}
+                />
+              </div>
+              <span aria-hidden="true" className={styles.rangeSep}>
+                –
+              </span>
+              <div className="field">
+                <label htmlFor="filtro-hasta" className="visually-hidden">
+                  Modificado hasta
+                </label>
+                <input
+                  id="filtro-hasta"
+                  type="date"
+                  className="input"
+                  value={to}
+                  min={from || undefined}
+                  onChange={(e) => setTo(e.target.value)}
+                  aria-invalid={Boolean(dateError)}
+                  aria-describedby={dateError ? 'filtro-fechas-error' : undefined}
+                />
+              </div>
+            </div>
+            {dateError && (
+              <span id="filtro-fechas-error" className="error" role="alert">
+                <CircleAlert aria-hidden="true" size={14} />
+                {dateError}
+              </span>
+            )}
+          </fieldset>
+
+          <div className="field">
+            <label htmlFor="orden">Ordenar por</label>
+            <select
+              id="orden"
+              className="input"
+              value={sort}
+              onChange={(e) => isSortKey(e.target.value) && changeSort(e.target.value)}
+            >
+              {SORT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className={styles.summary}>
-          <p className={styles.count} aria-live="polite">
-            {rows.length === products.length
-              ? `${products.length} productos`
-              : `${rows.length} de ${products.length} productos`}
+          <p className={styles.total} aria-live="polite">
+            {rows.length === products.length ? (
+              <>
+                <strong>{products.length}</strong> productos
+              </>
+            ) : (
+              <>
+                <strong>{rows.length}</strong> de {products.length} productos
+              </>
+            )}
           </p>
           {hasFilters && (
-            <button type="button" className="btn btn-quiet" onClick={clearFilters}>
+            <button type="button" className="btn btn-quiet btn-sm" onClick={clearFilters}>
+              <X aria-hidden="true" />
               Limpiar filtros
             </button>
           )}
         </div>
       </div>
 
-      <div className={styles.scroller}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">Producto</th>
-              <th scope="col">Código UPC</th>
-              <th scope="col">Categoría</th>
-              <th scope="col">SubCategoría</th>
-              {sortHeader('alta', 'Alta')}
-              {sortHeader('modificacion', 'Modificación')}
-              <th scope="col">
-                <span className="visually-hidden">Acciones</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((p) => (
-              <tr key={p.id} className={p.id === highlightId ? styles.highlight : undefined}>
-                <td className={styles.name}>
-                  <Link href={`/products/${p.id}`} title="Ver el detalle">
-                    {p.upcDescription ?? <em className={styles.noName}>Sin descripción</em>}
-                  </Link>
-                </td>
-                <td data-label="UPC">
-                  <span className={`tabular ${styles.upc}`} translate="no">
-                    {p.upcCode}
-                  </span>
-                </td>
-                <td data-label="Categoría" translate="no">
-                  <span className={styles.chip} title={categoryName.get(p.categoryCode) ?? undefined}>
-                    {p.categoryCode}
-                  </span>
-                </td>
-                <td data-label="SubCategoría" translate="no" className={styles.sub}>
-                  {p.subCategoryCode}
-                </td>
-                <td className={styles.date} data-label="Alta">
-                  <time dateTime={p.dateAdded} title={formatUtc(p.dateAdded)}>
-                    {formatDate(p.dateAdded, timeZone)}
-                  </time>
-                </td>
-                <td className={styles.date} data-label="Modificación">
-                  <time dateTime={p.updatedDate} title={formatUtc(p.updatedDate)}>
-                    {formatDate(p.updatedDate, timeZone)}
-                  </time>
-                </td>
-                <td className={styles.actions}>
-                  {canEdit ? (
-                    <>
-                      <Link
-                        href={`/products/${p.id}/edit`}
-                        className={styles.action}
-                        aria-label={`Editar ${p.upcDescription ?? p.upcCode}`}
-                      >
-                        Editar
-                      </Link>
-                      <DeleteProductButton id={p.id} name={p.upcDescription ?? p.upcCode} variant="link" />
-                    </>
-                  ) : (
-                    <Link href={`/products/${p.id}`} className={styles.action}>
-                      Ver detalle
-                    </Link>
-                  )}
-                </td>
+      {rows.length === 0 ? (
+        <div className="empty-state">
+          <span className="empty-icon" aria-hidden="true">
+            <PackageSearch />
+          </span>
+          {products.length === 0 ? (
+            <>
+              <h3>Todavía no hay productos</h3>
+              <p>Cuando se registre el primer producto aparecerá aquí.</p>
+            </>
+          ) : (
+            <>
+              <h3>Ningún producto coincide</h3>
+              <p>Prueba con otro nombre o código, amplía el rango de fechas o limpia los filtros.</p>
+              <button type="button" className="btn btn-secondary" onClick={clearFilters} style={{ marginTop: '0.75rem' }}>
+                Limpiar filtros
+              </button>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className={styles.scroller}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col">Código UPC</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">SubCategoría</th>
+                {sortHeader('alta', 'Alta')}
+                {sortHeader('modificacion', 'Modificación')}
+                <th scope="col">
+                  <span className="visually-hidden">Acciones</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {rows.length === 0 && (
-          <p className={styles.empty}>
-            Ningún producto coincide con los filtros. Prueba con otro nombre o código, amplía el rango de fechas o
-            usa &quot;Limpiar filtros&quot;.
-          </p>
-        )}
-      </div>
+            </thead>
+            <tbody>
+              {visible.map((p) => {
+                const tone = toneFor(p.categoryCode);
+                return (
+                  <tr key={p.id} className={p.id === highlightId ? styles.highlight : undefined}>
+                    <td className={styles.name}>
+                      <div className={styles.nameInner}>
+                        <span className={styles.thumb} data-tone={tone} aria-hidden="true">
+                          <Package />
+                        </span>
+                        <Link href={`/products/${p.id}`} title="Ver el detalle" className={styles.nameLink}>
+                          {p.upcDescription ?? <em className={styles.noName}>Sin descripción</em>}
+                        </Link>
+                      </div>
+                    </td>
+                    <td data-label="UPC">
+                      <span className={`mono ${styles.upc}`} translate="no">
+                        {p.upcCode}
+                      </span>
+                    </td>
+                    <td data-label="Categoría" translate="no">
+                      <span className="badge" data-tone={tone} title={categoryName.get(p.categoryCode) ?? undefined}>
+                        {p.categoryCode}
+                      </span>
+                    </td>
+                    <td data-label="SubCategoría" translate="no" className={styles.sub}>
+                      {p.subCategoryCode}
+                    </td>
+                    <td className={styles.date} data-label="Alta">
+                      <time dateTime={p.dateAdded} title={formatUtc(p.dateAdded)}>
+                        {formatDate(p.dateAdded, timeZone)}
+                      </time>
+                    </td>
+                    <td className={styles.date} data-label="Modificación">
+                      <time dateTime={p.updatedDate} title={formatUtc(p.updatedDate)}>
+                        {formatDate(p.updatedDate, timeZone)}
+                      </time>
+                    </td>
+                    <td className={styles.actions}>
+                      {canEdit ? (
+                        <>
+                          <Link
+                            href={`/products/${p.id}/edit`}
+                            className="btn btn-quiet btn-icon"
+                            aria-label={`Editar ${p.upcDescription ?? p.upcCode}`}
+                            title="Editar"
+                          >
+                            <Pencil aria-hidden="true" />
+                          </Link>
+                          <DeleteProductButton id={p.id} name={p.upcDescription ?? p.upcCode} variant="link" />
+                        </>
+                      ) : (
+                        <Link href={`/products/${p.id}`} className="btn btn-quiet btn-sm">
+                          Ver detalle
+                          <ChevronRight aria-hidden="true" />
+                        </Link>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {rows.length > PAGE_SIZE && (
         <nav className={styles.pager} aria-label="Páginas del listado">
-          <p className={styles.count}>
-            Mostrando {firstIndex + 1}–{Math.min(firstIndex + PAGE_SIZE, rows.length)} de {rows.length}
+          <p className={styles.total}>
+            Mostrando{' '}
+            <strong>
+              {firstIndex + 1}–{Math.min(firstIndex + PAGE_SIZE, rows.length)}
+            </strong>{' '}
+            de {rows.length}
           </p>
           <div className={styles.pages}>
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-secondary btn-sm"
               onClick={() => setPage(current - 1)}
               disabled={current === 1}
             >
+              <ChevronLeft aria-hidden="true" />
               Anterior
             </button>
             {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
               <button
                 key={n}
                 type="button"
-                className={`btn ${n === current ? 'btn-primary' : 'btn-secondary'} ${styles.pageNumber}`}
+                className={`btn btn-sm ${styles.pageNumber}`}
                 aria-current={n === current ? 'page' : undefined}
                 aria-label={`Página ${n}`}
                 onClick={() => setPage(n)}
@@ -369,11 +472,12 @@ export function ProductTable({ products, categories, canEdit, highlightId, initi
             ))}
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-secondary btn-sm"
               onClick={() => setPage(current + 1)}
               disabled={current === pages}
             >
               Siguiente
+              <ChevronRight aria-hidden="true" />
             </button>
           </div>
         </nav>

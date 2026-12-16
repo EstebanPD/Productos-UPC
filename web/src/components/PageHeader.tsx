@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import styles from './PageHeader.module.css';
 
 interface Props {
@@ -10,19 +11,20 @@ interface Props {
 
 export function PageHeader({ title, lead, back, actions }: Props) {
   return (
-    <>
+    <div className={styles.wrap}>
       {back && (
         <Link href={back.href} className={styles.back}>
-          <span aria-hidden="true">←</span> {back.label}
+          <ArrowLeft aria-hidden="true" />
+          {back.label}
         </Link>
       )}
       <div className={styles.header}>
-        <div>
+        <div className={styles.text}>
           <h1 className={styles.title}>{title}</h1>
           {lead && <p className={styles.lead}>{lead}</p>}
         </div>
-        {actions}
+        {actions && <div className={styles.actions}>{actions}</div>}
       </div>
-    </>
+    </div>
   );
 }
