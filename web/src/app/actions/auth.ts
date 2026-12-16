@@ -32,8 +32,12 @@ export async function loginAction(_: LoginState, formData: FormData): Promise<Lo
   if (res.status === 429) {
     return { error: 'Demasiados intentos. Espera un minuto y vuelve a intentarlo.', username };
   }
-  if (!res.ok) {
+  if (res.status === 400 || res.status === 401) {
     return { error: 'Usuario o contraseña incorrectos.', username };
+  }
+  if (!res.ok) {
+    console.error(`Login: la API respondió ${res.status}`);
+    return { error: 'No se pudo iniciar sesión por un problema del servidor. Inténtalo de nuevo.', username };
   }
 
   const { accessToken, expiresAt } = (await res.json()) as { accessToken: string; expiresAt: string };
