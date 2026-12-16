@@ -2,7 +2,7 @@
 
 Aplicación full stack para administrar un catálogo de productos identificados por código de barras UPC: inicio de sesión con roles, carga masiva desde CSV, búsqueda y filtros, y administración de productos, categorías y usuarios.
 
-**[Ver la demo en vivo](https://productos.estebanpinilladev.com)** · Entra con `admin@demo.local` / `Admin123!` o, en modo solo consulta, con `manager@demo.local` / `Manager123!`. Los datos se restauran cada noche.
+**[Ver la demo en vivo](https://productos.estebanpinilladev.com)** · Entra en modo consulta con `manager@demo.local` / `Manager123!`. Para probar la administración completa, ejecútalo en local.
 
 ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
