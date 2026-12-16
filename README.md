@@ -2,7 +2,14 @@
 
 Aplicación full stack para administrar un catálogo de productos identificados por código de barras UPC: inicio de sesión con roles, carga masiva desde CSV, búsqueda y filtros, y administración de productos, categorías y usuarios.
 
-**[Ver la demo en vivo](https://productos.estebanpinilladev.com)** · Entra en modo consulta con `manager@demo.local` / `Manager123!`. Para probar la administración completa, ejecútalo en local.
+**[Ver la demo en vivo](https://productos.estebanpinilladev.com)**
+
+| Rol | Usuario | Contraseña | Qué puede hacer |
+|---|---|---|---|
+| Administrador | `admin@demo.local` | `Admin123!` | Todo: productos, categorías y usuarios |
+| Manager | `manager@demo.local` | `Manager123!` | Solo consultar |
+
+Puedes crear, editar y eliminar con libertad: los datos de la demo se restauran cada noche.
 
 ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
@@ -74,12 +81,7 @@ cd Productos-UPC
 docker compose up -d --build
 ```
 
-Abre **http://localhost:3001** y entra con uno de estos usuarios:
-
-| Rol | Usuario | Contraseña |
-|---|---|---|
-| Administrador | `admin@demo.local` | `Admin123!` |
-| Manager | `manager@demo.local` | `Manager123!` |
+Abre **http://localhost:3001** y entra con los mismos usuarios de la demo.
 
 La API queda en http://localhost:3000 y su estado en `/health`. Para ver el resumen de la carga, usa `docker compose logs csv-worker`. Para empezar de cero, `docker compose down -v`.
 
