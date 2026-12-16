@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ArrowLeft, ChevronRight, FileSpreadsheet, FolderTree, Hash, History, Pencil, Plus } from 'lucide-react';
 import { Barcode } from '@/components/Barcode';
 import { DeleteProductButton } from '@/components/DeleteProductButton';
 import { getProduct, getSessionUser } from '@/lib/api';
 import { formatUtc } from '@/lib/format';
 import { formatDate } from '@/lib/timezone';
 import { getTimeZone } from '@/lib/timezone-server';
+import { toneFor } from '@/lib/tone';
 import styles from './detail.module.css';
 
 type Params = Promise<{ id: string }>;
@@ -21,86 +23,142 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   const [user, product, timeZone] = await Promise.all([getSessionUser(), getProduct(id), getTimeZone()]);
   if (!product) notFound();
   const canEdit = user.role === 'admin';
+  const tone = toneFor(product.categoryCode);
 
   return (
     <>
       <Link href="/products" className={styles.back}>
-        <span aria-hidden="true">←</span> Volver al listado
+        <ArrowLeft aria-hidden="true" />
+        Volver al listado
       </Link>
 
-      <article className={styles.label}>
-        <div className={styles.labelMain}>
+      <article className={styles.hero}>
+        <div className={styles.heroMain}>
           <p className={styles.path} translate="no">
-            {product.categoryCode} / {product.subCategoryCode}
+            <span className="badge" data-tone={tone}>
+              {product.categoryCode}
+            </span>
+            <ChevronRight aria-hidden="true" />
+            <span className={styles.pathSub}>{product.subCategoryCode}</span>
           </p>
           <h1 className={styles.title}>{product.upcDescription ?? 'Sin descripción'}</h1>
-          <p className={`tabular ${styles.code}`} translate="no">
-            UPC {product.upcCode}
+          <p className={styles.code} translate="no">
+            <span className={styles.codeLabel}>UPC</span>
+            <span className="mono">{product.upcCode}</span>
           </p>
           {canEdit && (
             <div className={styles.actions}>
               <Link href={`/products/${product.id}/edit`} className="btn btn-primary">
+                <Pencil aria-hidden="true" />
                 Editar producto
               </Link>
               <DeleteProductButton id={product.id} name={product.upcDescription ?? product.upcCode} />
             </div>
           )}
         </div>
-        <Barcode upc={product.upcCode} height={48} className={styles.barcode} />
+        <div className={styles.label}>
+          <Barcode upc={product.upcCode} height={48} className={styles.barcode} />
+        </div>
       </article>
 
-      <section className={styles.panel} aria-labelledby="info">
-        <h2 id="info" className={styles.panelTitle}>
-          Información del producto
-        </h2>
-        <dl className={styles.grid}>
-          <div>
-            <dt>Id</dt>
-            <dd className="tabular">{product.id}</dd>
-          </div>
-          <div>
-            <dt>Código UPC</dt>
-            <dd className="tabular">{product.upcCode}</dd>
-          </div>
-          <div>
-            <dt>Categoría</dt>
-            <dd>{product.categoryCode}</dd>
-          </div>
-          <div>
-            <dt>SubCategoría</dt>
-            <dd>{product.subCategoryCode}</dd>
-          </div>
-          <div>
-            <dt>Fecha de alta</dt>
-            <dd>
-              <time dateTime={product.dateAdded} title={formatUtc(product.dateAdded)}>
-                {formatDate(product.dateAdded, timeZone)}
-              </time>
-            </dd>
-          </div>
-          <div>
-            <dt>Dado de alta por</dt>
-            <dd>{product.addedBy}</dd>
-          </div>
-          <div>
-            <dt>Última modificación</dt>
-            <dd>
-              <time dateTime={product.updatedDate} title={formatUtc(product.updatedDate)}>
-                {formatDate(product.updatedDate, timeZone)}
-              </time>
-            </dd>
-          </div>
-          <div>
-            <dt>Modificado por</dt>
-            <dd>{product.modifiedBy}</dd>
-          </div>
-          <div>
-            <dt>Id en el CSV de origen</dt>
-            <dd className="tabular">{product.sourceId ?? 'Creado desde la aplicación'}</dd>
-          </div>
-        </dl>
-      </section>
+      <h2 className="visually-hidden">Información del producto</h2>
+      <div className={styles.bento}>
+        <section className={styles.card} aria-labelledby="ident">
+          <header className={styles.cardHead}>
+            <span className={styles.cardIcon} aria-hidden="true">
+              <Hash />
+            </span>
+            <h3 id="ident">Identificación</h3>
+          </header>
+          <dl className={styles.list}>
+            <div>
+              <dt>Id</dt>
+              <dd className="mono">{product.id}</dd>
+            </div>
+            <div>
+              <dt>Código UPC</dt>
+              <dd className="mono">{product.upcCode}</dd>
+            </div>
+            <div>
+              <dt>Id en el CSV de origen</dt>
+              <dd>
+                {product.sourceId !== null ? (
+                  <span className={styles.inline}>
+                    <FileSpreadsheet aria-hidden="true" />
+                    <span className="mono">{product.sourceId}</span>
+                  </span>
+                ) : (
+                  <span className="badge" data-tone="indigo">
+                    Creado desde la aplicación
+                  </span>
+                )}
+              </dd>
+            </div>
+          </dl>
+        </section>
 
+        <section className={styles.card} aria-labelledby="clasif">
+          <header className={styles.cardHead}>
+            <span className={styles.cardIcon} aria-hidden="true">
+              <FolderTree />
+            </span>
+            <h3 id="clasif">Clasificación</h3>
+          </header>
+          <dl className={styles.list}>
+            <div>
+              <dt>Categoría</dt>
+              <dd translate="no">
+                <span className="badge" data-tone={tone}>
+                  {product.categoryCode}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>SubCategoría</dt>
+              <dd className="mono" translate="no">
+                {product.subCategoryCode}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className={`${styles.card} ${styles.wide}`} aria-labelledby="actividad">
+          <header className={styles.cardHead}>
+            <span className={styles.cardIcon} aria-hidden="true">
+              <History />
+            </span>
+            <h3 id="actividad">Actividad</h3>
+          </header>
+          <ol className={styles.timeline}>
+            <li>
+              <span className={styles.dot} data-kind="edit" aria-hidden="true">
+                <Pencil />
+              </span>
+              <div>
+                <p className={styles.event}>
+                  Última modificación por <strong>{product.modifiedBy}</strong>
+                </p>
+                <time dateTime={product.updatedDate} title={formatUtc(product.updatedDate)} className={styles.when}>
+                  {formatDate(product.updatedDate, timeZone)}
+                </time>
+              </div>
+            </li>
+            <li>
+              <span className={styles.dot} aria-hidden="true">
+                <Plus />
+              </span>
+              <div>
+                <p className={styles.event}>
+                  Dado de alta por <strong>{product.addedBy}</strong>
+                </p>
+                <time dateTime={product.dateAdded} title={formatUtc(product.dateAdded)} className={styles.when}>
+                  {formatDate(product.dateAdded, timeZone)}
+                </time>
+              </div>
+            </li>
+          </ol>
+        </section>
+      </div>
     </>
   );
 }

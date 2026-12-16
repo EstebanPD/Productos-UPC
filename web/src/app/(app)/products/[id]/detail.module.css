@@ -1,85 +1,260 @@
 .back {
-  display: inline-block;
-  margin-bottom: 0.75rem;
-  color: var(--ink-soft);
-  font-size: var(--step--1);
-}
-/* La etiqueta de góndola: el único momento visual fuerte de la app. */
-.label {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
+  display: inline-flex;
   align-items: center;
-  gap: 2rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-top: 10px solid var(--shelf);
+  gap: 0.375rem;
+  margin: 0 0 1rem -0.375rem;
+  padding: 0.25rem 0.375rem;
   border-radius: var(--radius-sm);
-  padding: 1.5rem 1.75rem;
-  margin-bottom: 1.5rem;
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--t), background-color var(--t);
 }
-.labelMain {
+.back svg {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--t);
+}
+.back:hover {
+  color: var(--text);
+  background: var(--surface-sunken);
+}
+.back:hover svg {
+  transform: translateX(-2px);
+}
+
+/* ---------- Encabezado del producto ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  align-items: center;
+  gap: 2.5rem;
+  padding: 2rem;
+  margin-bottom: 1rem;
+  background:
+    radial-gradient(80% 120% at 0% 0%, rgba(91, 91, 214, 0.06) 0%, transparent 55%),
+    var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.heroMain {
   min-width: 0;
 }
 .path {
-  margin: 0 0 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+  color: var(--subtle);
+}
+.path svg {
+  width: 14px;
+  height: 14px;
+}
+.pathSub {
   color: var(--muted);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
 }
 .title {
-  font-size: clamp(1.75rem, 4vw, 2.75rem);
-  font-weight: 800;
-  font-stretch: 118%;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 .code {
-  margin: 0.75rem 0 0;
-  font-size: var(--step-1);
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-.barcode {
-  width: 100%;
-  height: auto;
-  color: var(--ink);
-}
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.25rem 1.5rem;
-}
-.panelTitle {
-  font-size: var(--step-1);
-  margin-bottom: 1rem;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1rem 2rem;
-  margin: 0;
-}
-.grid dt {
-  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--border);
   font-size: var(--step--1);
+  color: var(--text-2);
 }
-.grid dd {
-  margin: 0.125rem 0 0;
+.codeLabel {
+  padding: 0.0625rem 0.4375rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--step--2);
   font-weight: 500;
+  box-shadow: var(--shadow-xs), inset 0 0 0 1px var(--border);
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
 }
-@media (max-width: 720px) {
-  .label {
+/* La etiqueta impresa: el código de barras sobre una tarjeta blanca inclinada levemente. */
+.label {
+  padding: 1.25rem 1.5rem 1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  transform: rotate(-1.5deg);
+  transition: transform 300ms var(--ease);
+}
+.hero:hover .label {
+  transform: rotate(0deg);
+}
+.barcode {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--text);
+}
+
+/* ---------- Bento de información ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.card {
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-bottom: 1rem;
+}
+.cardHead h3 {
+  font-size: var(--step-0);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.cardIcon svg {
+  width: 15px;
+  height: 15px;
+}
+.list {
+  display: grid;
+  margin: 0;
+}
+.list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  border-top: 1px solid var(--border);
+}
+.list dt {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+.list dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.inline svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ok);
+}
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0.25rem 0 0;
+  list-style: none;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  width: 1px;
+  background: var(--border-strong);
+}
+.timeline li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+.dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 27px;
+  height: 27px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: 0 0 0 4px var(--surface), inset 0 0 0 1px var(--border-strong);
+}
+.dot[data-kind='edit'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px var(--surface), inset 0 0 0 1px rgba(91, 91, 214, 0.25);
+}
+.dot svg {
+  width: 13px;
+  height: 13px;
+}
+.event {
+  margin: 0.125rem 0 0;
+  color: var(--text-2);
+}
+.event strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.when {
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .hero {
     grid-template-columns: 1fr;
-    gap: 1.25rem;
+    gap: 1.5rem;
     padding: 1.25rem;
   }
-  .barcode {
-    max-width: 280px;
+  .label {
+    max-width: 300px;
+  }
+  .bento {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 1rem 1.25rem;
   }
 }
