@@ -18,7 +18,7 @@ export class Product {
 
   /**
    * Se guarda como char(12) con CHECK de 12 dígitos y no como numérico:
-   * un tipo numérico pierde los ceros a la izquierda (ver ia/decisiones.md).
+   * un tipo numérico pierde los ceros a la izquierda.
    */
   @Column({ name: 'upc_code', type: 'char', length: 12, unique: true })
   upcCode!: string;

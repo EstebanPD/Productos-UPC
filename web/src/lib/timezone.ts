@@ -1,6 +1,6 @@
 /**
  * Zona horaria para MOSTRAR fechas. La API y la base guardan y devuelven todo en
- * UTC ISO 8601 (como pide el enunciado); el Front solo convierte al presentar y
+ * UTC ISO 8601; el Front solo convierte al presentar y
  * al filtrar, para que "1 dic" sea el 1 de diciembre de quien usa la app.
  *
  * El navegador guarda su zona en una cookie para que el servidor de Next

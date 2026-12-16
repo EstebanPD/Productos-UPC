@@ -15,7 +15,7 @@ const trimUpper = ({ value }: { value: unknown }) =>
 /**
  * Las fechas y usuarios de auditoría (dateAdded, addedBy, updatedDate, modifiedBy)
  * NO se aceptan del cliente: los fija el servidor con la hora UTC y el usuario
- * del token, para que no se puedan falsificar (ver ia/decisiones.md).
+ * del token, para que no se puedan falsificar.
  *
  * Nota: class-validator evalúa los decoradores de abajo hacia arriba y, con
  * stopAtFirstError, se queda con el primer error; por eso IsString va al final.

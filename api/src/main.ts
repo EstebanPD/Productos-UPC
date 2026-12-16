@@ -10,7 +10,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());
-  // CORS solo para el origen del Front (no "*"): ver ia/decisiones.md.
+  // CORS solo para el origen del Front, no "*".
   const origins = (process.env.CORS_ORIGIN ?? 'http://localhost:3001')
     .split(',')
     .map((o) => o.trim())

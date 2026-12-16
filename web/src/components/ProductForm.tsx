@@ -188,7 +188,7 @@ export function ProductForm({ categories, product, username, timeZone }: Props) 
               className="input"
               value={values.categoryCode}
               onChange={(e) => {
-                // Al cambiar la categoría se limpia la subcategoría (HU-E3).
+                // Al cambiar la categoría se limpia la subcategoría.
                 setValues((v) => ({ ...v, categoryCode: e.target.value, subCategoryCode: '' }));
                 setLocalErrors((er) => ({ ...er, categoryCode: validateField('categoryCode', e.target.value) }));
               }}

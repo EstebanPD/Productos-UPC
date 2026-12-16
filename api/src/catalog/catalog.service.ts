@@ -203,7 +203,7 @@ export class CatalogService {
     return rows.map((s) => ({ code: s.code, categoryCode: s.categoryCode }));
   }
 
-  /** Desde una SubCategoría: su Categoría y todos sus productos (HU-01, criterio 1). */
+  /** Desde una SubCategoría: su Categoría y todos sus productos. */
   async getSubcategory(subcategoryCode: string) {
     const code = subcategoryCode.toUpperCase();
     const sub = await this.subcategories.findOne({

@@ -20,7 +20,7 @@ export class AuthController {
 
   /**
    * Login por POST con credenciales en el body: nunca en la URL, porque la URL
-   * queda en logs, historial y proxies (ver ia/decisiones.md).
+   * queda en logs, historial y proxies.
    * Limitado a 5 intentos por minuto por IP contra fuerza bruta.
    */
   @Public()
@@ -32,8 +32,8 @@ export class AuthController {
   }
 
   /**
-   * El PDF pide GET /auth/login?username=&password=. No se implementa: dejaría
-   * la contraseña en la URL. Se responde 405 indicando el método correcto, sin
+   * GET /auth/login no se admite: dejaría la contraseña en la URL.
+   * Se responde 405 indicando el método correcto, sin
    * leer ni registrar los parámetros.
    */
   @Public()

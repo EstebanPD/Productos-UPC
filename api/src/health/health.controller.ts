@@ -7,7 +7,7 @@ import {
 import { SkipThrottle } from '@nestjs/throttler';
 import { Public } from '../auth/decorators/public.decorator';
 
-/** Estado de la API y de la conexión a PostgreSQL (HU-E2). Responde 503 si la base no responde. */
+/** Estado de la API y de la conexión a PostgreSQL. Responde 503 si la base no responde. */
 @Controller('health')
 export class HealthController {
   constructor(
